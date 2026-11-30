@@ -6,25 +6,28 @@
 
 class BaoCaoController extends ControllerCoSo
 {
-    private const MODEL = ['production-reports' => 'BaoCaoSanXuatModel', 'finished-reports' => 'BaoCaoThanhPhamModel'];
+    private const MODEL = [
+        'production-reports' => 'BaoCaoSanXuatModel',
+        'finished-reports' => 'BaoCaoThanhPhamModel'
+    ];
 
     public static function danh_sach(string $loai): void
     {
         kiem_vai_tro(self::$nguoi_dung, quyen('read')[$loai]);
-        $kq = (self::MODEL[$loai])::danh_sach(self::$nguoi_dung, self::$tham_so);
+        $kq = self::MODEL[$loai]::danh_sach(self::$nguoi_dung, self::$tham_so);
         self::tra_ve($kq['data'], 200, $kq['meta']);
     }
 
     public static function chi_tiet(string $loai, string $ma): void
     {
         kiem_vai_tro(self::$nguoi_dung, quyen('read')[$loai]);
-        self::tra_ve((self::MODEL[$loai])::chi_tiet(self::$nguoi_dung, $ma));
+        self::tra_ve(self::MODEL[$loai]::chi_tiet(self::$nguoi_dung, $ma));
     }
 
     public static function tao(string $loai): void
     {
         kiem_vai_tro(self::$nguoi_dung, quyen('create')[$loai]);
-        $bc = (self::MODEL[$loai])::tao(self::$nguoi_dung, self::$du_lieu);
+        $bc = self::MODEL[$loai]::tao(self::$nguoi_dung, self::$du_lieu);
         header('Location: /api/v1/' . $loai . '/' . $bc['id']);
         self::tra_ve($bc, 201);
     }
@@ -32,13 +35,13 @@ class BaoCaoController extends ControllerCoSo
     public static function sua(string $loai, string $ma): void
     {
         kiem_vai_tro(self::$nguoi_dung, quyen('editable')[$loai]);
-        self::tra_ve((self::MODEL[$loai])::sua(self::$nguoi_dung, $ma, self::$du_lieu));
+        self::tra_ve(self::MODEL[$loai]::sua(self::$nguoi_dung, $ma, self::$du_lieu));
     }
 
     public static function gui(string $loai, string $ma): void
     {
         kiem_vai_tro(self::$nguoi_dung, ['WORKSHOP_OWNER']);
-        self::tra_ve((self::MODEL[$loai])::gui(self::$nguoi_dung, $ma, self::$du_lieu));
+        self::tra_ve(self::MODEL[$loai]::gui(self::$nguoi_dung, $ma, self::$du_lieu));
     }
 
     /** Chủ xưởng tải ảnh để chèn vào ghi chú báo cáo sản xuất. */
@@ -53,12 +56,22 @@ class BaoCaoController extends ControllerCoSo
     {
         loi(!AnhDanhMucModel::ten_hop_le($ten), 'NOT_FOUND', 'Không tìm thấy ảnh.', 404);
         $bc = BaoCaoSanXuatModel::chi_tiet(self::$nguoi_dung, $ma);
-        loi(!in_array($ten, AnhBaoCaoModel::lien_ket($bc['note']), true), 'NOT_FOUND', 'Ảnh không thuộc báo cáo.', 404);
+        loi(
+            !in_array($ten, AnhBaoCaoModel::lien_ket($bc['note']), true),
+            'NOT_FOUND',
+            'Ảnh không thuộc báo cáo.',
+            404
+        );
         $tep = AnhBaoCaoModel::thu_muc() . '/' . $ten;
         loi(!is_file($tep), 'NOT_FOUND', 'Không tìm thấy ảnh.', 404);
         Phien::luu();
         header('Cache-Control: private, no-store');
-        header('Content-Type: ' . ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][pathinfo($ten, PATHINFO_EXTENSION)]);
+        header(
+            'Content-Type: ' .
+                ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][
+                    pathinfo($ten, PATHINFO_EXTENSION)
+                ]
+        );
         header('Content-Length: ' . filesize($tep));
         readfile($tep);
     }

@@ -30,21 +30,35 @@ function co_vai_tro(?array $nguoi_dung, string $vai_tro): bool
 function kiem_vai_tro(?array $nguoi_dung, ?array $vai_tro): void
 {
     loi(!$nguoi_dung, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.', 401);
-    loi(!$vai_tro || (!in_array('*', $vai_tro, true) && !array_intersect($nguoi_dung['roles'], $vai_tro)),
-        'FORBIDDEN', 'Bạn không có quyền thực hiện thao tác.', 403);
+    loi(
+        !$vai_tro || (!in_array('*', $vai_tro, true) && !array_intersect($nguoi_dung['roles'], $vai_tro)),
+        'FORBIDDEN',
+        'Bạn không có quyền thực hiện thao tác.',
+        403
+    );
 }
 
 /** Thông tin người dùng gửi cho trình duyệt, không có mật khẩu (giống safeUser). */
 function nguoi_dung_an_toan(array $u): array
 {
     $quyen = [];
-    foreach (quyen('read') as $ten => $vai_tro)
-        if (in_array('*', $vai_tro, true) || array_intersect($u['roles'], $vai_tro)) $quyen[] = 'read:' . $ten;
-    foreach (quyen('create') as $ten => $vai_tro)
-        if (array_intersect($u['roles'], $vai_tro)) $quyen[] = 'create:' . $ten;
+    foreach (quyen('read') as $ten => $vai_tro) {
+        if (in_array('*', $vai_tro, true) || array_intersect($u['roles'], $vai_tro)) {
+            $quyen[] = 'read:' . $ten;
+        }
+    }
+    foreach (quyen('create') as $ten => $vai_tro) {
+        if (array_intersect($u['roles'], $vai_tro)) {
+            $quyen[] = 'create:' . $ten;
+        }
+    }
     return [
-        'id' => $u['id'], 'username' => $u['username'], 'full_name' => $u['full_name'],
-        'roles' => $u['roles'], 'workshop_ids' => $u['workshop_ids'], 'permissions' => $quyen,
+        'id' => $u['id'],
+        'username' => $u['username'],
+        'full_name' => $u['full_name'],
+        'roles' => $u['roles'],
+        'workshop_ids' => $u['workshop_ids'],
+        'permissions' => $quyen
     ];
 }
 
@@ -54,7 +68,9 @@ function chuc_nang_cua(array $u): array
     $ten_theo_vai_tro = dieu_huong('role_labels');
     $ket_qua = [];
     foreach (dieu_huong('modules') as $m) {
-        if (!in_array('*', $m[3], true) && !array_intersect($u['roles'], $m[3])) continue;
+        if (!in_array('*', $m[3], true) && !array_intersect($u['roles'], $m[3])) {
+            continue;
+        }
         foreach ($u['roles'] as $vai_tro) {
             if (isset($ten_theo_vai_tro[$vai_tro][$m[0]])) {
                 $m[1] = $ten_theo_vai_tro[$vai_tro][$m[0]];

@@ -27,7 +27,13 @@ class ControllerCoSo
         self::header_bao_mat();
         try {
             if (self::$duong_dan === '/health') {
-                self::json_tho(['status' => 'ok', 'storage' => 'mysql', 'stage' => 'monolith', 'test_instance' => getenv('ACCEPTANCE_MONOLITH') === 'true', 'view_engine' => 'php']);
+                self::json_tho([
+                    'status' => 'ok',
+                    'storage' => 'mysql',
+                    'stage' => 'monolith',
+                    'test_instance' => getenv('ACCEPTANCE_MONOLITH') === 'true',
+                    'view_engine' => 'php'
+                ]);
                 return;
             }
             self::doc_du_lieu_gui_len();
@@ -51,21 +57,31 @@ class ControllerCoSo
         $d = self::$duong_dan;
         $la_api = str_starts_with($d . '/', '/api/');
 
-        if (str_starts_with($d, '/api/v1/auth/') && self::chay_neu_khop($tuyen['api_xac_thuc'])) return;
-        if (self::chay_neu_khop($tuyen['truoc_api'])) return;
+        if (str_starts_with($d, '/api/v1/auth/') && self::chay_neu_khop($tuyen['api_xac_thuc'])) {
+            return;
+        }
+        if (self::chay_neu_khop($tuyen['truoc_api'])) {
+            return;
+        }
         if (str_starts_with($d . '/', '/api/v1/')) {
             // Mọi API khác: kiểm tra form, bắt buộc đăng nhập, chống gửi trùng.
             self::kiem_csrf();
             loi(!self::$nguoi_dung, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.', 401);
-            if (self::bat_dau_chong_lap()) return;
-            if (self::chay_neu_khop($tuyen['api'])) return;
+            if (self::bat_dau_chong_lap()) {
+                return;
+            }
+            if (self::chay_neu_khop($tuyen['api'])) {
+                return;
+            }
         }
         loi($la_api, 'NOT_FOUND', 'API không tồn tại.', 404);
 
         // Trang web: luôn có mã chống giả mạo form, không lưu bộ nhớ đệm.
         Phien::ma_csrf();
         header('Cache-Control: no-store');
-        if (self::chay_neu_khop($tuyen['web'])) return;
+        if (self::chay_neu_khop($tuyen['web'])) {
+            return;
+        }
         if (self::$phuong_thuc === 'GET' && TrangChuController::la_trang_chuc_nang($d)) {
             self::can_dang_nhap_web() && TrangChuController::trang_chuc_nang($d);
             return;
@@ -79,19 +95,33 @@ class ControllerCoSo
         foreach ($danh_sach as $t) {
             [$phuong_thuc, $mau, $dich] = $t;
             $dieu_kien = $t[3] ?? [];
-            if ($phuong_thuc !== self::$phuong_thuc) continue;
+            if ($phuong_thuc !== self::$phuong_thuc) {
+                continue;
+            }
             $bieu_thuc = '#^' . str_replace('\{id\}', '([^/]+)', preg_quote($mau, '#')) . '$#';
-            if (!preg_match($bieu_thuc, self::$duong_dan, $khop)) continue;
+            if (!preg_match($bieu_thuc, self::$duong_dan, $khop)) {
+                continue;
+            }
             $la_api = str_starts_with(self::$duong_dan, '/api/');
-            if (!empty($dieu_kien['csrf'])) self::kiem_csrf();
+            if (!empty($dieu_kien['csrf'])) {
+                self::kiem_csrf();
+            }
             if (!empty($dieu_kien['dang_nhap'])) {
-                if ($la_api) loi(!self::$nguoi_dung, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.', 401);
-                elseif (!self::can_dang_nhap_web()) return true;
+                if ($la_api) {
+                    loi(!self::$nguoi_dung, 'UNAUTHENTICATED', 'Vui lòng đăng nhập.', 401);
+                } elseif (!self::can_dang_nhap_web()) {
+                    return true;
+                }
             }
             // "Lop@ham:gia_tri": gia_tri là tham số cố định truyền trước các phần {id} của đường dẫn.
             [$lop, $ham] = explode('@', $dich);
             [$ham, $co_dinh] = array_pad(explode(':', $ham, 2), 2, null);
-            $lop::$ham(...array_merge($co_dinh !== null ? [$co_dinh] : [], array_map('rawurldecode', array_slice($khop, 1))));
+            $lop::$ham(
+                ...array_merge(
+                    $co_dinh !== null ? [$co_dinh] : [],
+                    array_map('rawurldecode', array_slice($khop, 1))
+                )
+            );
             return true;
         }
         return false;
@@ -100,7 +130,9 @@ class ControllerCoSo
     /** Trang web cần đăng nhập: chưa đăng nhập thì chuyển về /login. */
     private static function can_dang_nhap_web(): bool
     {
-        if (self::$nguoi_dung) return true;
+        if (self::$nguoi_dung) {
+            return true;
+        }
         self::chuyen_trang('/login');
         return false;
     }
@@ -111,14 +143,19 @@ class ControllerCoSo
     private static function nap_nguoi_dung(): void
     {
         $ma = Phien::lay('user_id');
-        if (!$ma) return;
+        if (!$ma) {
+            return;
+        }
         if (bay_gio_ms() - (int) (Phien::lay('born') ?? 0) > (int) cau_hinh('phien_toi_da_ms')) {
             Phien::huy();
             throw new LoiNghiepVu(401, 'UNAUTHENTICATED', 'Phiên đã hết hạn.');
         }
         $u = NguoiDungModel::lay((string) $ma);
         $phien_ban = Phien::lay('session_version');
-        if ($u['status'] === 'LOCKED' || ($phien_ban !== null && (int) $u['session_version'] !== (int) $phien_ban)) {
+        if (
+            $u['status'] === 'LOCKED' ||
+            ($phien_ban !== null && (int) $u['session_version'] !== (int) $phien_ban)
+        ) {
             Phien::huy();
             throw new LoiNghiepVu(401, 'UNAUTHENTICATED', 'Phiên đăng nhập không còn hiệu lực.');
         }
@@ -128,12 +165,24 @@ class ControllerCoSo
     /** Mã chống giả mạo form (giống csrf middleware). */
     protected static function kiem_csrf(): void
     {
-        if (in_array(self::$phuong_thuc, ['GET', 'HEAD', 'OPTIONS'], true)) return;
+        if (in_array(self::$phuong_thuc, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return;
+        }
         $gui_len = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? (self::$du_lieu['_csrf'] ?? null);
         $dang_dang_nhap = str_starts_with(self::$duong_dan, '/api/v1/auth/');
         // Mất phiên khi đang gửi form: báo đăng nhập lại thay vì báo lỗi form.
-        loi(!$dang_dang_nhap && !self::$nguoi_dung && !Phien::lay('user_id'), 'UNAUTHENTICATED', 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401);
-        loi(!Phien::lay('csrf') || $gui_len !== Phien::lay('csrf'), 'CSRF_INVALID', 'Phiên form đã hết hạn. Vui lòng tải lại.', 403);
+        loi(
+            !$dang_dang_nhap && !self::$nguoi_dung && !Phien::lay('user_id'),
+            'UNAUTHENTICATED',
+            'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+            401
+        );
+        loi(
+            !Phien::lay('csrf') || $gui_len !== Phien::lay('csrf'),
+            'CSRF_INVALID',
+            'Phiên form đã hết hạn. Vui lòng tải lại.',
+            403
+        );
     }
 
     private static function doc_du_lieu_gui_len(): void
@@ -141,9 +190,16 @@ class ControllerCoSo
         $loai = $_SERVER['CONTENT_TYPE'] ?? '';
         if (str_contains($loai, 'application/json')) {
             $chu = file_get_contents('php://input');
-            if ($chu === '') return;
+            if ($chu === '') {
+                return;
+            }
             $du_lieu = json_decode($chu, true);
-            loi(json_last_error() !== JSON_ERROR_NONE, 'INVALID_JSON', 'Dữ liệu gửi lên không phải JSON hợp lệ.', 400);
+            loi(
+                json_last_error() !== JSON_ERROR_NONE,
+                'INVALID_JSON',
+                'Dữ liệu gửi lên không phải JSON hợp lệ.',
+                400
+            );
             self::$du_lieu = is_array($du_lieu) ? $du_lieu : [];
         } else {
             self::$du_lieu = $_POST;
@@ -158,21 +214,45 @@ class ControllerCoSo
     private static function bat_dau_chong_lap(): bool
     {
         $khoa = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null;
-        if (self::$phuong_thuc !== 'POST' || !$khoa) return false;
+        if (self::$phuong_thuc !== 'POST' || !$khoa) {
+            return false;
+        }
         loi(strlen($khoa) < 8 || strlen($khoa) > 100, 'VALIDATION_ERROR', 'Idempotency-Key không hợp lệ.');
         $thao_tac = substr('http:' . self::$duong_dan, 0, 100);
         $bam = hash('sha256', ma_hoa_json(self::$du_lieu ?: doi_tuong_rong()));
-        $ten_khoa = 'idem:' . substr(hash('sha256', self::$nguoi_dung['id'] . ':' . $thao_tac . ':' . $khoa), 0, 56);
+        $ten_khoa =
+            'idem:' . substr(hash('sha256', self::$nguoi_dung['id'] . ':' . $thao_tac . ':' . $khoa), 0, 56);
         $lenh = csdl()->prepare('SELECT GET_LOCK(?,15)');
         $lenh->execute([$ten_khoa]);
-        loi((int) $lenh->fetchColumn() !== 1, 'IN_PROGRESS', 'Yêu cầu trước đó đang được xử lý. Vui lòng kiểm tra lại sau giây lát.', 409);
-        self::$chong_lap = ['khoa_csdl' => $ten_khoa, 'thao_tac' => $thao_tac, 'khoa' => $khoa, 'bam' => $bam];
-        $lenh = csdl()->prepare('SELECT MaBamYeuCau,MaPhanHoi,NoiDungPhanHoi FROM YeuCauChongLap WHERE MaNguoiDung=? AND ThaoTac=? AND KhoaChongLap=?');
+        loi(
+            (int) $lenh->fetchColumn() !== 1,
+            'IN_PROGRESS',
+            'Yêu cầu trước đó đang được xử lý. Vui lòng kiểm tra lại sau giây lát.',
+            409
+        );
+        self::$chong_lap = [
+            'khoa_csdl' => $ten_khoa,
+            'thao_tac' => $thao_tac,
+            'khoa' => $khoa,
+            'bam' => $bam
+        ];
+        $lenh = csdl()->prepare(
+            'SELECT MaBamYeuCau,MaPhanHoi,NoiDungPhanHoi' .
+                ' FROM YeuCauChongLap' .
+                ' WHERE MaNguoiDung=? AND ThaoTac=? AND KhoaChongLap=?'
+        );
         $lenh->execute([self::$nguoi_dung['id'], $thao_tac, $khoa]);
         $da_luu = $lenh->fetch();
-        if (!$da_luu) return false;
+        if (!$da_luu) {
+            return false;
+        }
         self::nha_khoa_chong_lap();
-        loi($da_luu['MaBamYeuCau'] !== $bam, 'IDEMPOTENCY_CONFLICT', 'Khóa yêu cầu đã dùng cho nội dung khác.', 409);
+        loi(
+            $da_luu['MaBamYeuCau'] !== $bam,
+            'IDEMPOTENCY_CONFLICT',
+            'Khóa yêu cầu đã dùng cho nội dung khác.',
+            409
+        );
         Phien::luu();
         http_response_code((int) $da_luu['MaPhanHoi']);
         header('Idempotent-Replay: true');
@@ -183,16 +263,35 @@ class ControllerCoSo
 
     private static function luu_chong_lap(int $trang_thai, string $noi_dung): void
     {
-        if (!self::$chong_lap || $trang_thai < 200 || $trang_thai >= 300) return;
-        csdl()->prepare('INSERT INTO YeuCauChongLap (MaNguoiDung,ThaoTac,KhoaChongLap,MaBamYeuCau,MaPhanHoi,NoiDungPhanHoi,HetHanLuc) VALUES (?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 DAY)) ON DUPLICATE KEY UPDATE MaBanGhi=MaBanGhi')
-            ->execute([self::$nguoi_dung['id'], self::$chong_lap['thao_tac'], self::$chong_lap['khoa'], self::$chong_lap['bam'], $trang_thai, $noi_dung]);
+        if (!self::$chong_lap || $trang_thai < 200 || $trang_thai >= 300) {
+            return;
+        }
+        csdl()
+            ->prepare(
+                'INSERT INTO YeuCauChongLap (MaNguoiDung,ThaoTac,KhoaChongLap,MaBamYeuCau,MaPhanHoi,' .
+                    'NoiDungPhanHoi,HetHanLuc)' .
+                    ' VALUES (?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 DAY))' .
+                    ' ON DUPLICATE KEY UPDATE MaBanGhi=MaBanGhi'
+            )
+            ->execute([
+                self::$nguoi_dung['id'],
+                self::$chong_lap['thao_tac'],
+                self::$chong_lap['khoa'],
+                self::$chong_lap['bam'],
+                $trang_thai,
+                $noi_dung
+            ]);
     }
 
     private static function nha_khoa_chong_lap(): void
     {
-        if (!self::$chong_lap) return;
+        if (!self::$chong_lap) {
+            return;
+        }
         try {
-            csdl()->prepare('SELECT RELEASE_LOCK(?)')->execute([self::$chong_lap['khoa_csdl']]);
+            csdl()
+                ->prepare('SELECT RELEASE_LOCK(?)')
+                ->execute([self::$chong_lap['khoa_csdl']]);
         } catch (Throwable $loi) {
         }
         self::$chong_lap = null;
@@ -203,7 +302,10 @@ class ControllerCoSo
     /** {"data": …, "meta": {…, "request_id": …}} (giống ok() của bản Node). */
     protected static function tra_ve($du_lieu, int $trang_thai = 200, array $meta = []): void
     {
-        $noi_dung = ma_hoa_json(['data' => $du_lieu, 'meta' => array_merge($meta, ['request_id' => ma_yeu_cau()])]);
+        $noi_dung = ma_hoa_json([
+            'data' => $du_lieu,
+            'meta' => array_merge($meta, ['request_id' => ma_yeu_cau()])
+        ]);
         self::luu_chong_lap($trang_thai, $noi_dung);
         Phien::luu();
         http_response_code($trang_thai);
@@ -260,28 +362,43 @@ class ControllerCoSo
     }
 
     /** Báo lỗi: API trả JSON, trang web hiện trang lỗi (giống error.middleware.js). */
-    private static function bao_loi(int $trang_thai, string $ma, string $thong_bao, array $cac_truong = []): void
-    {
-        if (headers_sent()) return;
-        while (ob_get_level()) ob_end_clean();
+    private static function bao_loi(
+        int $trang_thai,
+        string $ma,
+        string $thong_bao,
+        array $cac_truong = []
+    ): void {
+        if (headers_sent()) {
+            return;
+        }
+        while (ob_get_level()) {
+            ob_end_clean();
+        }
         Phien::luu();
         http_response_code($trang_thai);
         if (!str_starts_with(self::$duong_dan, '/api/')) {
             header('Content-Type: text/html; charset=utf-8');
-            echo self::doc_view('loi/loi', ['tieu_de' => 'Không thể thực hiện', 'trang_thai' => $trang_thai, 'thong_bao' => $thong_bao, 'ma_ho_tro' => ma_yeu_cau()]);
+            echo self::doc_view('loi/loi', [
+                'tieu_de' => 'Không thể thực hiện',
+                'trang_thai' => $trang_thai,
+                'thong_bao' => $thong_bao,
+                'ma_ho_tro' => ma_yeu_cau()
+            ]);
             return;
         }
         header('Content-Type: application/json; charset=utf-8');
         echo ma_hoa_json([
             'error' => ['code' => $ma, 'message' => $thong_bao, 'fields' => $cac_truong ?: doi_tuong_rong()],
-            'meta' => ['request_id' => ma_yeu_cau()],
+            'meta' => ['request_id' => ma_yeu_cau()]
         ]);
     }
 
     /** Các header bảo mật giống thư viện helmet của bản Node. */
     private static function header_bao_mat(): void
     {
-        header("Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline'");
+        header(
+            "Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline'"
+        );
         header('Cross-Origin-Opener-Policy: same-origin');
         header('Cross-Origin-Resource-Policy: same-origin');
         header('Origin-Agent-Cluster: ?1');

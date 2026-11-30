@@ -17,7 +17,11 @@ class ViTriPhanCongModel extends ModelCoSo
     public static function ten_o(array $r): string
     {
         $phan = [];
-        foreach ([$r['location_code'] ?? null, $r['location_name'] ?? null] as $v) if (co_gia_tri($v) && !in_array($v, $phan, true)) $phan[] = $v;
+        foreach ([$r['location_code'] ?? null, $r['location_name'] ?? null] as $v) {
+            if (co_gia_tri($v) && !in_array($v, $phan, true)) {
+                $phan[] = $v;
+            }
+        }
         return implode(' · ', $phan);
     }
 
@@ -29,19 +33,49 @@ class ViTriPhanCongModel extends ModelCoSo
     {
         $dieu_kien = ["t.TrangThai<>'CANCELLED'"];
         $tham_so = [];
-        if (co_gia_tri($ma_yeu_cau)) { $dieu_kien[] = 'a.MaYeuCauKho=?'; $tham_so[] = (string) $ma_yeu_cau; }
-        if (co_gia_tri($ma_cong_viec)) { $dieu_kien[] = 'a.MaCongViec=?'; $tham_so[] = (string) $ma_cong_viec; }
-        if (co_gia_tri($ma_nguoi)) { $dieu_kien[] = 'a.MaNguoiDung=?'; $tham_so[] = (string) $ma_nguoi; }
-        $dong = self::tat_ca('SELECT a.SoLuong,a.SoLuongDaGhi,i.Ten AS item_name,un.Ten AS unit,l.Ma AS lot_code,w.Ten AS warehouse_name,loc.TenKhu,loc.Ma AS location_code,loc.Ten AS location_name,us.HoTen AS assignee_name'
-            . ' FROM PhanCongKho a JOIN CongViec t ON t.MaBanGhi=a.MaCongViec JOIN ChiTietLo l ON l.MaBanGhi=a.MaChiTietLo JOIN MatHang i ON i.MaBanGhi=l.MaMatHang'
-            . ' JOIN DonViTinh un ON un.MaBanGhi=i.MaDonViTinh JOIN ViTriKho loc ON loc.MaBanGhi=a.MaViTriKho JOIN Kho w ON w.MaBanGhi=loc.MaKho'
-            . ' JOIN NguoiDung us ON us.MaBanGhi=a.MaNguoiDung WHERE ' . implode(' AND ', $dieu_kien) . ' ORDER BY a.MaBanGhi', $tham_so);
+        if (co_gia_tri($ma_yeu_cau)) {
+            $dieu_kien[] = 'a.MaYeuCauKho=?';
+            $tham_so[] = (string) $ma_yeu_cau;
+        }
+        if (co_gia_tri($ma_cong_viec)) {
+            $dieu_kien[] = 'a.MaCongViec=?';
+            $tham_so[] = (string) $ma_cong_viec;
+        }
+        if (co_gia_tri($ma_nguoi)) {
+            $dieu_kien[] = 'a.MaNguoiDung=?';
+            $tham_so[] = (string) $ma_nguoi;
+        }
+        $dong = self::tat_ca(
+            'SELECT a.SoLuong,a.SoLuongDaGhi,i.Ten AS item_name,un.Ten AS unit,l.Ma AS lot_code,' .
+                'w.Ten AS warehouse_name,loc.TenKhu,loc.Ma AS location_code,loc.Ten AS location_name,' .
+                'us.HoTen AS assignee_name' .
+                ' FROM PhanCongKho a' .
+                ' JOIN CongViec t ON t.MaBanGhi=a.MaCongViec' .
+                ' JOIN ChiTietLo l ON l.MaBanGhi=a.MaChiTietLo' .
+                ' JOIN MatHang i ON i.MaBanGhi=l.MaMatHang' .
+                ' JOIN DonViTinh un ON un.MaBanGhi=i.MaDonViTinh' .
+                ' JOIN ViTriKho loc ON loc.MaBanGhi=a.MaViTriKho' .
+                ' JOIN Kho w ON w.MaBanGhi=loc.MaKho' .
+                ' JOIN NguoiDung us ON us.MaBanGhi=a.MaNguoiDung WHERE ' .
+                implode(' AND ', $dieu_kien) .
+                ' ORDER BY a.MaBanGhi',
+            $tham_so
+        );
         return array_map(function ($r) use ($ma_nguoi) {
             $sl = so_luong((string) $r['quantity'], false);
-            $kq = ['item_name' => $r['item_name'], 'zone_name' => self::ten_khu($r['zone_name']), 'location_name' => self::ten_o($r),
-                'quantity' => thap_phan($sl), 'remaining_quantity' => thap_phan($sl - so_luong((string) $r['posted_quantity'], false)),
-                'unit' => $r['unit'], 'lot_code' => $r['lot_code'], 'warehouse_name' => $r['warehouse_name']];
-            if (!co_gia_tri($ma_nguoi)) $kq['assignee_name'] = $r['assignee_name'];
+            $kq = [
+                'item_name' => $r['item_name'],
+                'zone_name' => self::ten_khu($r['zone_name']),
+                'location_name' => self::ten_o($r),
+                'quantity' => thap_phan($sl),
+                'remaining_quantity' => thap_phan($sl - so_luong((string) $r['posted_quantity'], false)),
+                'unit' => $r['unit'],
+                'lot_code' => $r['lot_code'],
+                'warehouse_name' => $r['warehouse_name']
+            ];
+            if (!co_gia_tri($ma_nguoi)) {
+                $kq['assignee_name'] = $r['assignee_name'];
+            }
             return $kq;
         }, $dong);
     }

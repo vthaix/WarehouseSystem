@@ -41,9 +41,11 @@ class KiemTraQcController extends ControllerCoSo
     public static function xoa(string $ma): void
     {
         kiem_vai_tro(self::$nguoi_dung, quyen('editable')['qc-inspections']);
-        self::tra_ve(preg_match('/^PLAN-[1-9]\d*$/', $ma)
-            ? ThucKiemKeHoachMuaModel::xoa_ket_qua(self::$nguoi_dung, substr($ma, 5), self::$du_lieu)
-            : KiemTraQcModel::xoa(self::$nguoi_dung, $ma, self::$du_lieu));
+        self::tra_ve(
+            preg_match('/^PLAN-[1-9]\d*$/', $ma)
+                ? ThucKiemKeHoachMuaModel::xoa_ket_qua(self::$nguoi_dung, substr($ma, 5), self::$du_lieu)
+                : KiemTraQcModel::xoa(self::$nguoi_dung, $ma, self::$du_lieu)
+        );
     }
 
     public static function bu(string $ma): void

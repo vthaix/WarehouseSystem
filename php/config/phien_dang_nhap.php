@@ -10,10 +10,10 @@
 class Phien
 {
     private const COOKIE = 'connect.sid';
-    private static ?string $ma = null;        // mã phiên hiện tại
-    private static array $du_lieu = [];       // nội dung phiên
-    private static bool $da_co = false;       // phiên đã lưu trong CSDL
-    private static bool $da_doi = false;      // nội dung đã thay đổi trong yêu cầu này
+    private static ?string $ma = null; // mã phiên hiện tại
+    private static array $du_lieu = []; // nội dung phiên
+    private static bool $da_co = false; // phiên đã lưu trong CSDL
+    private static bool $da_doi = false; // nội dung đã thay đổi trong yêu cầu này
     private static bool $da_huy = false;
 
     /** Đọc phiên từ cookie (nếu có và còn hạn). */
@@ -23,13 +23,19 @@ class Phien
         $ma = '';
         foreach (explode(';', $_SERVER['HTTP_COOKIE'] ?? '') as $cap) {
             [$ten, $gia_tri] = array_pad(explode('=', trim($cap), 2), 2, '');
-            if ($ten === self::COOKIE) $ma = urldecode($gia_tri);
+            if ($ten === self::COOKIE) {
+                $ma = urldecode($gia_tri);
+            }
         }
-        if (!preg_match('/^[A-Za-z0-9_-]{32}$/', $ma)) return;
+        if (!preg_match('/^[A-Za-z0-9_-]{32}$/', $ma)) {
+            return;
+        }
         $lenh = csdl()->prepare('SELECT DuLieu FROM PhienDangNhap WHERE MaPhien = ? AND HetHanLuc > ?');
         $lenh->execute([$ma, bay_gio_ms()]);
         $dong = $lenh->fetchColumn();
-        if ($dong === false) return;
+        if ($dong === false) {
+            return;
+        }
         self::$ma = $ma;
         self::$du_lieu = json_decode($dong, true) ?: [];
         self::$da_co = true;
@@ -50,7 +56,9 @@ class Phien
     /** Mã chống giả mạo form; tạo mới nếu phiên chưa có (giống csrf token()). */
     public static function ma_csrf(): string
     {
-        if (!self::lay('csrf')) self::dat('csrf', bin2hex(random_bytes(24)));
+        if (!self::lay('csrf')) {
+            self::dat('csrf', bin2hex(random_bytes(24)));
+        }
         return self::lay('csrf');
     }
 
@@ -85,30 +93,59 @@ class Phien
     /** Ghi phiên và gửi cookie. Gọi ngay trước khi in nội dung trả về. */
     public static function luu(): void
     {
-        if (self::$da_huy || (!self::$da_co && !self::$da_doi)) return;
+        if (self::$da_huy || (!self::$da_co && !self::$da_doi)) {
+            return;
+        }
         self::$ma ??= rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
         $tuoi = (int) cau_hinh('phien_khong_hoat_dong_ms');
         $het_han = bay_gio_ms() + $tuoi;
         $https = (bool) cau_hinh('cookie_https');
         self::$du_lieu['cookie'] = [
-            'originalMaxAge' => $tuoi, 'expires' => iso_utc($het_han), 'secure' => $https,
-            'httpOnly' => true, 'path' => '/', 'sameSite' => 'lax',
+            'originalMaxAge' => $tuoi,
+            'expires' => iso_utc($het_han),
+            'secure' => $https,
+            'httpOnly' => true,
+            'path' => '/',
+            'sameSite' => 'lax'
         ];
-        $lenh = csdl()->prepare('INSERT INTO PhienDangNhap (MaPhien, HetHanLuc, DuLieu) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE HetHanLuc = VALUES(HetHanLuc), DuLieu = VALUES(DuLieu)');
+        $lenh = csdl()->prepare(
+            'INSERT INTO PhienDangNhap (MaPhien, HetHanLuc, DuLieu)' .
+                ' VALUES (?, ?, ?)' .
+                ' ON DUPLICATE KEY UPDATE HetHanLuc = VALUES(HetHanLuc), DuLieu = VALUES(DuLieu)'
+        );
         $lenh->execute([self::$ma, $het_han, ma_hoa_json(self::$du_lieu)]);
         self::$da_co = true;
         self::$da_doi = false;
-        header('Set-Cookie: ' . self::COOKIE . '=' . self::$ma . '; Path=/; Expires=' . gmdate('D, d M Y H:i:s', intdiv($het_han, 1000)) . ' GMT; HttpOnly' . ($https ? '; Secure' : '') . '; SameSite=Lax', false);
+        header(
+            'Set-Cookie: ' .
+                self::COOKIE .
+                '=' .
+                self::$ma .
+                '; Path=/; Expires=' .
+                gmdate('D, d M Y H:i:s', intdiv($het_han, 1000)) .
+                ' GMT; HttpOnly' .
+                ($https ? '; Secure' : '') .
+                '; SameSite=Lax',
+            false
+        );
     }
 
     /** Xóa các phiên đã hết hạn (bản Node dọn mỗi phút; ở đây dọn ngẫu nhiên 1/50 yêu cầu). */
     public static function don_dep(): void
     {
-        if (random_int(1, 50) === 1) csdl()->prepare('DELETE FROM PhienDangNhap WHERE HetHanLuc <= ?')->execute([bay_gio_ms()]);
+        if (random_int(1, 50) === 1) {
+            csdl()
+                ->prepare('DELETE FROM PhienDangNhap WHERE HetHanLuc <= ?')
+                ->execute([bay_gio_ms()]);
+        }
     }
 
     private static function xoa_dong(): void
     {
-        if (self::$ma !== null) csdl()->prepare('DELETE FROM PhienDangNhap WHERE MaPhien = ?')->execute([self::$ma]);
+        if (self::$ma !== null) {
+            csdl()
+                ->prepare('DELETE FROM PhienDangNhap WHERE MaPhien = ?')
+                ->execute([self::$ma]);
+        }
     }
 }

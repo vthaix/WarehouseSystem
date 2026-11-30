@@ -52,7 +52,13 @@ class DonHangController extends ControllerCoSo
         $ngu_canh['activePage'] = 'customer-order-create';
         $ngu_canh['recipient'] = DonHangModel::nguoi_nhan_mac_dinh(self::$nguoi_dung);
         $ngu_canh['products'] = $mau['data'];
-        $ngu_canh['boot'] = ma_hoa_json(['storage' => 'mysql', 'user' => $ngu_canh['user'], 'csrf' => $ngu_canh['csrf'], 'current' => 'customer-orders', 'form' => true]);
+        $ngu_canh['boot'] = ma_hoa_json([
+            'storage' => 'mysql',
+            'user' => $ngu_canh['user'],
+            'csrf' => $ngu_canh['csrf'],
+            'current' => 'customer-orders',
+            'form' => true
+        ]);
         self::hien_trang('don_hang/dat_hang', $ngu_canh);
     }
 

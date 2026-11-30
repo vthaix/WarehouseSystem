@@ -16,9 +16,17 @@ class DangNhapController extends ControllerCoSo
     public static function dang_nhap(): void
     {
         try {
-            $u = NguoiDungModel::xac_thuc(['username' => self::$du_lieu['username'] ?? null, 'password' => self::$du_lieu['password'] ?? null], self::ip());
+            $u = NguoiDungModel::xac_thuc(
+                [
+                    'username' => self::$du_lieu['username'] ?? null,
+                    'password' => self::$du_lieu['password'] ?? null
+                ],
+                self::ip()
+            );
         } catch (LoiNghiepVu $loi) {
-            if (!in_array($loi->trang_thai, [401, 429], true)) throw $loi;
+            if (!in_array($loi->trang_thai, [401, 429], true)) {
+                throw $loi;
+            }
             self::hien_form_dang_nhap($loi->getMessage(), $loi->trang_thai);
             return;
         }
@@ -75,10 +83,17 @@ class DangNhapController extends ControllerCoSo
     private static function hien_form_dang_nhap(?string $loi, int $trang_thai = 200): void
     {
         $csrf = Phien::ma_csrf();
-        self::hien_trang('dang_nhap/dang_nhap', [
-            'title' => 'Đăng nhập', 'user' => null, 'error' => $loi, 'csrf' => $csrf,
-            'boot' => ma_hoa_json(['user' => null, 'csrf' => $csrf]),
-        ], $trang_thai);
+        self::hien_trang(
+            'dang_nhap/dang_nhap',
+            [
+                'title' => 'Đăng nhập',
+                'user' => null,
+                'error' => $loi,
+                'csrf' => $csrf,
+                'boot' => ma_hoa_json(['user' => null, 'csrf' => $csrf])
+            ],
+            $trang_thai
+        );
     }
 
     private static function ip(): string

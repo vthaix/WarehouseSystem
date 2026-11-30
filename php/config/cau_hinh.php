@@ -7,11 +7,11 @@
 return [
     // Kết nối MySQL
     'csdl' => [
-        'may_chu'   => getenv('DB_HOST') ?: 'localhost',
-        'cong'      => getenv('DB_PORT') ?: '3306',
-        'ten'       => getenv('DB_NAME') ?: 'warehouse_db',
+        'may_chu' => getenv('DB_HOST') ?: 'localhost',
+        'cong' => getenv('DB_PORT') ?: '3306',
+        'ten' => getenv('DB_NAME') ?: 'warehouse_db',
         'tai_khoan' => getenv('DB_USER') ?: 'warehouse',
-        'mat_khau'  => getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : 'warehouse123',
+        'mat_khau' => getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : 'warehouse123'
     ],
 
     // Mật khẩu chung của các tài khoản mẫu (dùng khi khôi phục dữ liệu test).
@@ -25,8 +25,8 @@ return [
 
     // Phiên đăng nhập: hết hạn sau 30 phút không thao tác, tối đa 8 giờ kể từ lúc đăng nhập.
     'phien_khong_hoat_dong_ms' => 30 * 60 * 1000,
-    'phien_toi_da_ms'          => 8 * 3600 * 1000,
+    'phien_toi_da_ms' => 8 * 3600 * 1000,
 
     // Số phiên bản gắn vào đường dẫn CSS (giống bản Node).
-    'phien_ban_tai_nguyen' => '20261104-restore-2',
+    'phien_ban_tai_nguyen' => '20261104-restore-2'
 ];

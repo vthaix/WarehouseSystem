@@ -27,14 +27,22 @@ class KhoController extends ControllerCoSo
         $loai = self::$tham_so['type'] ?? null;
         Phien::luu();
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="ho-so-' . ($loai === 'IN' ? 'nhap' : ($loai === 'OUT' ? 'xuat' : 'nhap-xuat')) . '-kho.csv"');
+        header(
+            'Content-Disposition: attachment; filename="ho-so-' .
+                ($loai === 'IN' ? 'nhap' : ($loai === 'OUT' ? 'xuat' : 'nhap-xuat')) .
+                '-kho.csv"'
+        );
         echo $noi_dung;
     }
 
     public static function ghi_so(): void
     {
         kiem_vai_tro(self::$nguoi_dung, quyen('create')['stock-documents']);
-        $phieu = PhieuKhoModel::ghi_so(self::$nguoi_dung, self::$du_lieu, $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null);
+        $phieu = PhieuKhoModel::ghi_so(
+            self::$nguoi_dung,
+            self::$du_lieu,
+            $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null
+        );
         header('Location: /api/v1/stock-documents/' . $phieu['id']);
         self::tra_ve($phieu, 201);
     }
@@ -45,8 +53,16 @@ class KhoController extends ControllerCoSo
         kiem_vai_tro(self::$nguoi_dung, ['WAREHOUSE_STAFF']);
         loi(!preg_match('/^[1-9]\d*$/', $ma), 'NOT_FOUND', 'Không có công việc.', 404);
         $b = self::$du_lieu;
-        loi(is_array($b) && array_key_exists('task_id', $b) && chuoi_js($b['task_id']) !== $ma, 'VALIDATION_ERROR', 'Công việc trong URL và phiếu không khớp.');
-        $phieu = PhieuKhoModel::ghi_so(self::$nguoi_dung, array_merge(is_array($b) ? $b : [], ['task_id' => $ma]), $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null);
+        loi(
+            is_array($b) && array_key_exists('task_id', $b) && chuoi_js($b['task_id']) !== $ma,
+            'VALIDATION_ERROR',
+            'Công việc trong URL và phiếu không khớp.'
+        );
+        $phieu = PhieuKhoModel::ghi_so(
+            self::$nguoi_dung,
+            array_merge(is_array($b) ? $b : [], ['task_id' => $ma]),
+            $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null
+        );
         header('Location: /api/v1/stock-documents/' . $phieu['id']);
         self::tra_ve($phieu, 201);
     }
@@ -100,7 +116,12 @@ class KhoController extends ControllerCoSo
     {
         kiem_vai_tro($u, ['WAREHOUSE_MANAGER', 'WAREHOUSE_STAFF']);
         $yc = YeuCauKhoModel::chi_tiet($u, $ma);
-        loi($yc['type'] !== self::chieu($loai), 'NOT_FOUND', 'Không tìm thấy hồ sơ trong nghiệp vụ này.', 404);
+        loi(
+            $yc['type'] !== self::chieu($loai),
+            'NOT_FOUND',
+            'Không tìm thấy hồ sơ trong nghiệp vụ này.',
+            404
+        );
         return $yc;
     }
 

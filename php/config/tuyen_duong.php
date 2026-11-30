@@ -10,15 +10,40 @@ return [
         ['GET', '/api/v1/auth/csrf', 'DangNhapController@api_ma_csrf'],
         ['POST', '/api/v1/auth/login', 'DangNhapController@api_dang_nhap', ['csrf' => true]],
         ['GET', '/api/v1/auth/me', 'DangNhapController@api_toi', ['dang_nhap' => true]],
-        ['POST', '/api/v1/auth/logout', 'DangNhapController@api_dang_xuat', ['dang_nhap' => true, 'csrf' => true]],
+        [
+            'POST',
+            '/api/v1/auth/logout',
+            'DangNhapController@api_dang_xuat',
+            ['dang_nhap' => true, 'csrf' => true]
+        ]
     ],
     // Xử lý trước nhóm API chung (không qua bước chống gửi trùng), giống bản Node.
     'truoc_api' => [
-        ['POST', '/api/v1/category-images', 'DuLieuDanhMucController@tai_anh', ['dang_nhap' => true, 'csrf' => true]],
+        [
+            'POST',
+            '/api/v1/category-images',
+            'DuLieuDanhMucController@tai_anh',
+            ['dang_nhap' => true, 'csrf' => true]
+        ],
         ['GET', '/images/categories/{id}', 'DuLieuDanhMucController@xem_anh'],
-        ['POST', '/api/v1/production-report-images', 'BaoCaoController@tai_anh', ['dang_nhap' => true, 'csrf' => true]],
-        ['GET', '/api/v1/production-reports/{id}/images/{id}', 'BaoCaoController@xem_anh', ['dang_nhap' => true]],
-        ['POST', '/api/v1/test-data/reset', 'DuLieuTestController@dat_lai', ['csrf' => true, 'dang_nhap' => true]],
+        [
+            'POST',
+            '/api/v1/production-report-images',
+            'BaoCaoController@tai_anh',
+            ['dang_nhap' => true, 'csrf' => true]
+        ],
+        [
+            'GET',
+            '/api/v1/production-reports/{id}/images/{id}',
+            'BaoCaoController@xem_anh',
+            ['dang_nhap' => true]
+        ],
+        [
+            'POST',
+            '/api/v1/test-data/reset',
+            'DuLieuTestController@dat_lai',
+            ['csrf' => true, 'dang_nhap' => true]
+        ]
     ],
     'api' => [
         ['GET', '/api/v1/notifications', 'ThongBaoController@danh_sach'],
@@ -73,10 +98,18 @@ return [
         ['GET', '/api/v1/compensation-sources', 'KeHoachMuaBanController@nguon_bu'],
         ['GET', '/api/v1/compensation-sources/{id}', 'KeHoachMuaBanController@chi_tiet_nguon_bu'],
         ['GET', '/api/v1/purchase-plan-price-options', 'KeHoachMuaBanController@bang_gia'],
-        ['GET', '/api/v1/source-imports/purchase-report-options', 'DonMuaHangController@ke_hoach_mua_cho_dat'],
+        [
+            'GET',
+            '/api/v1/source-imports/purchase-report-options',
+            'DonMuaHangController@ke_hoach_mua_cho_dat'
+        ],
         ['GET', '/api/v1/source-imports/{id}', 'DonMuaHangController@nhap_nguon'],
         ['GET', '/api/v1/production-plans', 'KeHoachSanXuatController@danh_sach'],
-        ['GET', '/api/v1/production-plans/{id}/material-comparison', 'KeHoachSanXuatController@doi_chieu_nguyen_lieu'],
+        [
+            'GET',
+            '/api/v1/production-plans/{id}/material-comparison',
+            'KeHoachSanXuatController@doi_chieu_nguyen_lieu'
+        ],
         ['POST', '/api/v1/production-plans/recipe-estimate', 'KeHoachSanXuatController@uoc_luong_cong_thuc'],
         ['GET', '/api/v1/production-plans/{id}', 'KeHoachSanXuatController@chi_tiet'],
         ['POST', '/api/v1/production-plans', 'KeHoachSanXuatController@tao'],
@@ -192,7 +225,7 @@ return [
         ['POST', '/api/v1/exception-proposals', 'XuLyNgoaiLeController@tao'],
         ['POST', '/api/v1/exception-proposals/{id}/review', 'XuLyNgoaiLeController@duyet'],
         ['POST', '/api/v1/exception-proposals/{id}/apply', 'XuLyNgoaiLeController@ap_dung'],
-        ['POST', '/api/v1/exception-proposals/{id}/reinspect', 'XuLyNgoaiLeController@tai_kiem'],
+        ['POST', '/api/v1/exception-proposals/{id}/reinspect', 'XuLyNgoaiLeController@tai_kiem']
     ],
     'web' => [
         ['GET', '/login', 'DangNhapController@trang_dang_nhap'],
@@ -201,6 +234,6 @@ return [
         ['GET', '/', 'TrangChuController@goc'],
         ['GET', '/dashboard', 'TrangChuController@tong_quan', ['dang_nhap' => true]],
         ['GET', '/customer/orders/create', 'DonHangController@trang_dat_hang', ['dang_nhap' => true]],
-        ['GET', '/records/{id}/{id}', 'TrangChuController@chi_tiet', ['dang_nhap' => true]],
-    ],
+        ['GET', '/records/{id}/{id}', 'TrangChuController@chi_tiet', ['dang_nhap' => true]]
+    ]
 ];

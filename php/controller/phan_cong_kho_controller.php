@@ -11,7 +11,14 @@ class PhanCongKhoController extends ControllerCoSo
     public static function phan_cong(string $ma): void
     {
         kiem_vai_tro(self::$nguoi_dung, ['WAREHOUSE_MANAGER']);
-        self::tra_ve(PhanCongKhoModel::phan_cong(self::$nguoi_dung, $ma, self::$du_lieu, $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null));
+        self::tra_ve(
+            PhanCongKhoModel::phan_cong(
+                self::$nguoi_dung,
+                $ma,
+                self::$du_lieu,
+                $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null
+            )
+        );
     }
 
     public static function huy_phan_cong(string $ma): void

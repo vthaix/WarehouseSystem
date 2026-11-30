@@ -41,7 +41,14 @@ class KeHoachSanXuatController extends ControllerCoSo
     public static function duyet(string $ma): void
     {
         kiem_vai_tro(self::$nguoi_dung, ['DIRECTOR']);
-        self::tra_ve(KeHoachSanXuatModel::duyet(self::$nguoi_dung, $ma, self::$du_lieu, $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null));
+        self::tra_ve(
+            KeHoachSanXuatModel::duyet(
+                self::$nguoi_dung,
+                $ma,
+                self::$du_lieu,
+                $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? null
+            )
+        );
     }
 
     public static function doi_chieu_nguyen_lieu(string $ma): void

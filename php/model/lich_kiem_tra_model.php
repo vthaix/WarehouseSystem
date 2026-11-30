@@ -9,8 +9,12 @@ class LichKiemTraModel extends ModelCoSo
     /** Giá trị ngày giờ (chuỗi ISO có múi giờ, hoặc mili giây) → mili giây; không đọc được thì null. */
     public static function mili_giay($v): ?int
     {
-        if (is_int($v)) return $v;
-        if (!is_string($v) || cat_trang($v) === '') return null;
+        if (is_int($v)) {
+            return $v;
+        }
+        if (!is_string($v) || cat_trang($v) === '') {
+            return null;
+        }
         try {
             $d = new DateTime($v, new DateTimeZone('UTC'));
         } catch (Throwable $loi) {
@@ -35,7 +39,13 @@ class LichKiemTraModel extends ModelCoSo
         $ngay_nhan = array_values(array_filter($ngay_nhan, 'co_gia_tri'));
         sort($ngay_nhan, SORT_STRING);
         $muon_nhat = $ngay_nhan ? end($ngay_nhan) : null;
-        loi($muon_nhat !== null && $ngay < $muon_nhat, 'LOT_RECEIPT_DATE_REQUIRED', 'Ngày bắt đầu kiểm tra không được trước ngày nhận lô hàng.', 422, ['start_at' => ['Phải từ ngày nhận lô hàng trở đi']]);
+        loi(
+            $muon_nhat !== null && $ngay < $muon_nhat,
+            'LOT_RECEIPT_DATE_REQUIRED',
+            'Ngày bắt đầu kiểm tra không được trước ngày nhận lô hàng.',
+            422,
+            ['start_at' => ['Phải từ ngày nhận lô hàng trở đi']]
+        );
     }
 
     /** Khoảng giờ [bắt đầu, kết thúc] tính bằng mili giây: có múi giờ, kết thúc sau bắt đầu, không bắt đầu ở ngày đã qua. */

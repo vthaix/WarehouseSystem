@@ -38,9 +38,11 @@ class DotKiemKeController extends ControllerCoSo
     {
         kiem_vai_tro(self::$nguoi_dung, ['DIRECTOR']);
         $dot = DotKiemKeModel::chi_tiet(self::$nguoi_dung, $ma);
-        self::tra_ve($dot['campaign_type'] === 'QUALITY_CHECK'
-            ? DotKiemTraQcModel::thao_tac_dot(self::$nguoi_dung, $ma, self::$du_lieu, $viec)
-            : DotKiemKeModel::thao_tac_dot(self::$nguoi_dung, $ma, self::$du_lieu, $viec));
+        self::tra_ve(
+            $dot['campaign_type'] === 'QUALITY_CHECK'
+                ? DotKiemTraQcModel::thao_tac_dot(self::$nguoi_dung, $ma, self::$du_lieu, $viec)
+                : DotKiemKeModel::thao_tac_dot(self::$nguoi_dung, $ma, self::$du_lieu, $viec)
+        );
     }
 
     public static function dong_phieu(string $ma_dot, string $ma_kho): void
