@@ -1,0 +1,22 @@
+# Mọi đường dẫn đi qua index.php, trừ tệp tĩnh (CSS, JS, ảnh, dữ liệu) nằm trong view/tai_nguyen.
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset utf-8
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Không cho mở trực tiếp mã nguồn và cấu hình.
+RewriteRule ^(config|controller|model|du_lieu)(/|$) - [F,L]
+# /css/... /js/... /images/... /data/... /uploads/... → view/tai_nguyen/...
+RewriteCond %{DOCUMENT_ROOT}/view/tai_nguyen/$1 -f
+RewriteRule ^((css|js|images|data|uploads)/.+)$ view/tai_nguyen/$1 [L]
+# Còn lại: index.php xử lý (kể cả tệp tĩnh không tồn tại, để báo lỗi giống bản cũ).
+RewriteCond %{REQUEST_URI} !^/view/tai_nguyen/
+RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "no-referrer"
+</IfModule>

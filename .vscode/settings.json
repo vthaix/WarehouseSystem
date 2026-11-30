@@ -1,0 +1,9 @@
+{
+  "[php]": {
+    "editor.formatOnSave": false,
+    "editor.formatOnPaste": false,
+    "editor.formatOnType": false
+  },
+  "intelephense.format.enable": false,
+  "php.format.enable": false
+}

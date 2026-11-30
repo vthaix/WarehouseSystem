@@ -1,3 +1,5 @@
-name: warehouse-mono
+# Chỉ một container: bản PHP. CSDL dùng MySQL của XAMPP (sửa kết nối ở docker-php/ket_noi_csdl.env).
+#   docker compose up -d --build   → http://localhost:3320
+name: warehouse
 include:
-  - app/docker-compose.yml
+  - docker-php/docker-compose.yml
