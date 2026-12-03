@@ -1,0 +1,27 @@
+ M app/database/seeders/queue-demo.js
+ M app/docs/CLASS_DIAGRAM_WarehouseSystem.md
+ M app/docs/DEMO_FIXTURES.md
+ M app/public/js/app.js
+ M app/public/js/customer-order.js
+ M app/public/js/forms.js
+ M app/public/js/inspection-workflow.js
+ M app/public/js/navigation-data.js
+ M app/public/js/workflow-forms.js
+ M app/scripts/seed-demo-workflows.cjs
+ M app/src/config/navigation.js
+ M app/src/modules/customer-orders/OrderService.js
+ M app/src/modules/exceptions/ExceptionService.js
+ M app/src/modules/exceptions/minute-exceptions.js
+ M app/src/modules/exceptions/quarantine.js
+ M app/src/modules/notifications/pending-work.js
+ M app/src/modules/stock-requests/StockRequestService.js
+ M app/src/modules/stocktakes/StocktakeService.js
+ M app/src/modules/tasks/TaskService.js
+ M app/src/modules/warehouse/WarehouseFlowService.js
+ M app/src/shared/ModuleRoutes.js
+ M app/src/shared/TestResetRoutes.js
+ M app/src/shared/reset-monolith.js
+ M app/src/views/layouts/main.ejs
+?? app/database/monolith/014_exception_proposal_workshop.cjs
+?? app/public/js/warehouse-count-assignments.js
+?? app/src/modules/exceptions/proposal-workshop.js

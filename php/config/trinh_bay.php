@@ -216,6 +216,29 @@ function tham_so_url(array $tham_so): string
     return implode('&', $phan);
 }
 
+/** Các trạng thái hiện trong ô lọc "Trạng thái" của một chức năng (config/trang_thai_loc.php); rỗng thì không có ô lọc. */
+function trang_thai_loc(?string $chuc_nang = null): array
+{
+    static $bang = null;
+    $bang ??= require __DIR__ . '/trang_thai_loc.php';
+    return $chuc_nang === null ? $bang : ($bang[$chuc_nang] ?? []);
+}
+
+/**
+ * Chữ hiện cho một trạng thái, giống nhãn trong bảng (hàm statusBadge của app.js):
+ * riêng đơn hàng, "SUBMITTED" là Chờ tiếp nhận, "RECEIVED" là Chờ phê duyệt, khách thấy "APPROVED" là Đã phê duyệt.
+ */
+function nhan_trang_thai(string $chuc_nang, ?string $trang_thai, ?array $nguoi_dung = null): string
+{
+    $khoa = $trang_thai ?? '';
+    if ($chuc_nang === 'customer-orders') {
+        if ($khoa === 'APPROVED' && $nguoi_dung && in_array('CUSTOMER', $nguoi_dung['roles'], true)) $khoa = 'CUSTOMER_ACCEPTED';
+        elseif ($khoa === 'RECEIVED') $khoa = 'ORDER_PENDING_REVIEW';
+        elseif ($khoa === 'SUBMITTED') $khoa = 'ORDER_SUBMITTED';
+    }
+    return dieu_huong('labels')[$khoa] ?? $khoa;
+}
+
 /** Number("45000.0000").toLocaleString('vi-VN') → "45.000"; phần lẻ tối đa 3 chữ số như trình duyệt. */
 function so_viet_thap_phan($so): string
 {

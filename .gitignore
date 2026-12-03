@@ -5,7 +5,7 @@ deploy.env
 .runtime/
 coverage/
 *.log
-backups/
+
 
 # Thông tin kết nối CSDL của container PHP (có mật khẩu)
 docker-php/ket_noi_csdl.env

@@ -1,0 +1,987 @@
+diff --git a/app/database/seeders/queue-demo.js b/app/database/seeders/queue-demo.js
+index b44f9b2..b410f2e 100644
+--- a/app/database/seeders/queue-demo.js
++++ b/app/database/seeders/queue-demo.js
+@@ -32,7 +32,8 @@ const definitions = [
+ const day = (origin, offset) => new Date(Date.parse(origin + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0, 10);
+ async function seed(pool) {
+   if (process.env.NODE_ENV === 'production') throw Error('Queue demo seed is disabled in production.');
+-  const c = await pool.getConnection();
++  const ownsConnection = typeof pool.getConnection === 'function';
++  const c = ownsConnection ? await pool.getConnection() : pool;
+   try {
+     await c.beginTransaction();
+     // Serialize concurrent seed commands without changing existing workflow data.
+@@ -97,6 +98,6 @@ async function seed(pool) {
+     }
+     await c.execute('INSERT INTO LichSuCSDL(Ten,MaBam) VALUES (?,?)', [marker, '0'.repeat(64)]);
+     await c.commit();
+-  } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
++  } catch (e) { await c.rollback(); throw e; } finally { if (ownsConnection) c.release(); }
+ }
+ module.exports = {seed, definitions, day};
+diff --git a/app/docs/CLASS_DIAGRAM_WarehouseSystem.md b/app/docs/CLASS_DIAGRAM_WarehouseSystem.md
+index 69c4861..dc7d5a9 100644
+--- a/app/docs/CLASS_DIAGRAM_WarehouseSystem.md
++++ b/app/docs/CLASS_DIAGRAM_WarehouseSystem.md
+@@ -29,7 +29,7 @@
+ |---|---|
+ | Nguồn kế hoạch BAN | Sequence UC-04 và UC-05.1 trong Tuan6 còn dùng báo cáo `THANH_PHAM`; quy tắc BR-11 trong BaoCaoGK nói BAN lấy từ kế hoạch sản xuất. Bản này giữ quan hệ đến báo cáo theo sequence được chọn; chưa thay sang kế hoạch sản xuất. Cần sửa sequence nếu áp dụng BR-11. |
+ | Nguồn xuất NVL | UC-23 trong Tuan6 import từ KeHoachSanXuat, nhưng UC-11.01 còn đối chiếu BanBaoCaoSanXuat. Giữ cả hai tham chiếu để phản ánh hiện trạng tài liệu; chưa kết luận chúng cùng bắt buộc cho một yêu cầu. |
+-| Người duyệt ngoại lệ | UC-17 trong BaoCaoGK vẫn ghi Ban giám đốc trên sequence/đặc tả; yêu cầu sửa trước đây của anh là Chủ xưởng. Không gán cứng actor vào lớp entity/control; quyền thực thi UC-17 cần đồng bộ lại trên sequence và đặc tả. |
++| Người duyệt ngoại lệ | Đã chốt 18/11/2026: UC-17 theo đặc tả, Chủ xưởng phụ trách nguồn hàng duyệt mọi đề xuất (hàng QC lỗi, xử lý hàng cách ly, chênh lệch kiểm kê, ngoại lệ biên bản). Đề xuất lưu `MaXuong` (migration monolith 014); Ban giám đốc chỉ xem. Sequence trong BaoCaoGK còn ghi Ban giám đốc cần sửa theo. |
+ | Tên method UC-18 | Sequence UC-18 dùng tên `getHoSoXuatKho` trong luồng xem tồn kho. Giữ tên để truy vết, nhưng nên đổi thành `getChiTietTonKho` khi sửa sequence, tránh nhầm với UC-19. |
+ | Trách nhiệm entity trong sequence của Dũng | UC-02/03.1 có thông điệp kiểm tra dữ liệu đến entity. Bản này giữ các method `kiemTraThongTin`, `kiemTraDonHang`, `kiemTraChiTiet` để khớp hình; nếu tách nghiệp vụ hoàn toàn sang controller thì phải sửa cả sequence. |
+ | Thuộc tính liên kết | Các mã tham chiếu suy ra từ association được ghi rõ ở bảng bên dưới. Đây là bổ sung để thiết kế lớp, chưa xác nhận migration hoặc ràng buộc CSDL. |
+diff --git a/app/docs/DEMO_FIXTURES.md b/app/docs/DEMO_FIXTURES.md
+index 3a579c9..d380919 100644
+--- a/app/docs/DEMO_FIXTURES.md
++++ b/app/docs/DEMO_FIXTURES.md
+@@ -40,7 +40,7 @@ Công cụ không đổi đơn vị của các mặt hàng đã có. Ba mặt h
+ | NHAP-TP-TAY | UC-23 nhập TP từng phần thủ công | workshop; đã cấp NVL; KHSX riêng để nhập tay phần mới hoàn thành |
+ | TP-NHAP | Xem/sửa/gửi báo cáo thành phẩm | workshop; báo cáo THANH_PHAM còn DRAFT |
+ | QC-TP | UC-12.1 kiểm thành phẩm | qc; lô 10 bánh, lịch kiểm đã bắt đầu, chưa có QC |
+-| NGOAI-LE | UC-17 duyệt lỗi QC | director; QC TP 8 đạt/2 lỗi, đề xuất tiêu hủy 1 đơn vị lỗi đang chờ duyệt |
++| NGOAI-LE | UC-17 duyệt lỗi QC | workshop (chủ xưởng phụ trách lô); QC TP 8 đạt/2 lỗi, đề xuất tiêu hủy 1 đơn vị lỗi đang chờ duyệt |
+ | LAP-BAN | UC-04 lập kế hoạch BAN | planner; 10 bánh đạt QC, đã nhập kho, báo cáo cuối đã gửi, chưa có BAN |
+ | DUYET-BAN | UC-05/32 kế hoạch bán | planner/director; kế hoạch BAN chưa duyệt |
+ | YC-XUAT-TP | UC-23 yêu cầu xuất TP | workshop; BAN duyệt, SX hoàn tất, đủ tồn và hạn giao là ngày dựng fixture |
+@@ -52,7 +52,7 @@ Công cụ không đổi đơn vị của các mặt hàng đã có. Ba mặt h
+ | KK-BIEN-BAN | UC-28 lập biên bản | qc theo phân công; đã đếm 19 kg so với snapshot 20, chưa có biên bản |
+ | KK-BAO-CAO | UC-21 xem báo cáo | director; biên bản đã gửi, chênh lệch -1 kg |
+ | KK-CHENH-LECH | UC-16 lập đề xuất điều chỉnh | manager; biên bản đã gửi, chưa có đề xuất |
+-| KK-DUYET | UC-17 phê duyệt chênh lệch | director; đề xuất thiếu 1 kg chờ quyết định |
++| KK-DUYET | UC-17 phê duyệt chênh lệch | workshop (chủ xưởng phụ trách nguồn hàng); đề xuất thiếu 1 kg chờ quyết định |
+ | KK-AP-DUNG | UC-16 thực hiện phương án đã duyệt | manager; đề xuất APPROVED, tồn chưa điều chỉnh |
+ 
+ UC-02 đặt hàng và các nhánh Thêm dùng dữ liệu danh mục sẵn có, không cần chứng từ đích tồn tại trước. Các chức năng xóa/sửa/duyệt là thao tác tiêu thụ hoặc thay đổi fixture: dùng đúng bộ riêng, không kỳ vọng một bản vừa xóa vẫn có thể dùng cho ca sau. Bảng này tạo tiền điều kiện để thử UC, không khẳng định mọi ca ngoại lệ đều đã được chạy đạt.
+diff --git a/app/public/js/app.js b/app/public/js/app.js
+index f3b86d8..feb2e03 100644
+--- a/app/public/js/app.js
++++ b/app/public/js/app.js
+@@ -422,7 +422,7 @@ function detail(r) {
+       )
+       .join(
+         "",
+-      )}${r.warehouses ? `<div class="form-section"><h3>Phạm vi kiểm kê</h3>${r.warehouses.map((w) => `<div class="notification"><span>${esc(w.warehouse_name||w.warehouse_code||"Kho kiểm kê")} · ${badge(w.status)} · ${w.lines.filter((l) => l.actual_quantity !== null).length}/${w.lines.length} dòng đã đếm</span>${has(["STOCKTAKER", "QC_INSPECTOR"]) && w.assignee_ids.includes(user.id) ? `<button class="button small" data-count="${w.warehouse_id}">Mở bảng đếm</button>` : ""}</div>`).join("")}</div>` : ""}<div class="form-actions">${(r.actions || []).map((a) => `<button class="button ${["review", "post"].includes(a) ? "primary" : ""}" data-action="${a}">${{ handleMinuteException: "Xử lý ngoại lệ", reviewMinuteException: "Phê duyệt phương án", recordCount: "Ghi số lượng kiểm đếm", startInspection: "Bắt đầu đợt kiểm kê", bindInspection: "Chọn lô nguyên vật liệu đã nhận", recordInspection: "Ghi kết quả kiểm tra", bindLots: "Chọn phần lô thực tế", receiveReturn: "Nhận vào khu cách ly", cancelReturn: "Hủy hàng trả chưa nhận", reinspect: "Tái kiểm chất lượng", correct: "Chứng từ bù QC", apply: "Thực hiện", cancelAllocation: "Giải phóng phân công", edit: "Sửa", delete: "Hủy / Xóa", receive: "Tiếp nhận", review: "Phê duyệt", submit: "Gửi", start: "Bắt đầu kiểm kê", close: "Đóng đợt", post: "Ghi phiếu", progress: "Cập nhật tiến độ", dispatch: "Phân công kho", cancel: "Hủy kế hoạch", postTask: "Ghi phần hàng được giao" }[a]}</button>`).join("")}${current === "notifications" && !r.read_at ? '<button class="button" id="mark-read">Đánh dấu đã đọc</button>' : ""}</div>`,
++      )}${r.warehouses ? `<div class="form-section"><h3>Phạm vi kiểm kê</h3>${r.warehouses.map((w) => `<div class="notification"><span>${esc(w.warehouse_name||w.warehouse_code||"Kho kiểm kê")} · ${badge(w.status)} · ${w.lines.filter((l) => l.actual_quantity !== null).length}/${w.lines.length} dòng đã đếm</span>${has(["STOCKTAKER", "QC_INSPECTOR"]) && w.assignee_ids.includes(user.id) ? `<button class="button small" data-count="${w.warehouse_id}">Mở bảng đếm</button>` : ""}</div>`).join("")}</div>` : ""}<div class="form-actions">${(r.actions || []).map((a) => `<button class="button ${["review", "post"].includes(a) ? "primary" : ""}" data-action="${a}">${{ handleMinuteException: "Xử lý ngoại lệ", reviewMinuteException: "Phê duyệt phương án", recordCount: "Ghi số lượng kiểm đếm", startInspection: "Bắt đầu đợt kiểm kê", bindInspection: "Chọn lô nguyên vật liệu đã nhận", recordInspection: "Ghi kết quả kiểm tra", bindLots: "Chọn phần lô thực tế", receiveReturn: "Nhận vào khu cách ly", cancelReturn: "Hủy hàng trả chưa nhận", reinspect: "Tái kiểm chất lượng", correct: "Chứng từ bù QC", apply: "Thực hiện", cancelAllocation: "Giải phóng phân công", edit: "Sửa", delete: "Hủy / Xóa", receive: "Tiếp nhận", review: "Phê duyệt", submit: "Gửi", start: "Bắt đầu kiểm kê", close: "Đóng đợt", post: "Ghi phiếu", progress: "Cập nhật tiến độ", dispatch: r.dispatch_saved ? "Sửa" : "Phân công kho", cancel: "Hủy kế hoạch", postTask: "Ghi phần hàng được giao" }[a]}</button>`).join("")}${current === "notifications" && !r.read_at ? '<button class="button" id="mark-read">Đánh dấu đã đọc</button>' : ""}</div>`,
+   );
+   modalBody
+     .querySelectorAll(".form-actions")
+diff --git a/app/public/js/customer-order.js b/app/public/js/customer-order.js
+index b5a559a..7ba95b0 100644
+--- a/app/public/js/customer-order.js
++++ b/app/public/js/customer-order.js
+@@ -24,7 +24,9 @@ window.addEventListener("DOMContentLoaded", () => {
+     button.disabled = true;
+     try {
+       const result = await api("customer-orders", "POST", { ...Object.fromEntries(new FormData(form)), lines }, key);
+-      location.assign("/records/customer-orders/" + encodeURIComponent(result.data.id));
++      // Keep the customer on the order list after submission. The detail view
++      // remains available through the explicit “Chi tiết đơn hàng” action.
++      location.assign("/customer/orders?module=customer-orders");
+     } catch (e) { error.textContent = e.message; button.disabled = false; }
+   });
+ });
+diff --git a/app/public/js/forms.js b/app/public/js/forms.js
+index 8b0dffa..51671c4 100644
+--- a/app/public/js/forms.js
++++ b/app/public/js/forms.js
+@@ -584,8 +584,11 @@ async function actionForm(r, action) {
+   else if (action === "delete") {
+     html = `<div class="span2 notice">${current === "qc-inspections" ? "Xóa kết quả QA/QC này? Chỉ xóa được trước khi lập biên bản kiểm kê." : `Xác nhận hủy / xóa ${esc(r.code)}? Chứng từ đã sử dụng được hệ thống bảo vệ.`}</div>`;
+     method = "DELETE";
+-    path = current + "/" + r.id;
+-    if (current === "qc-inspections") builder = () => ({ version: r.version });
++    // Trang Quản lý nhập/xuất kho hiển thị yêu cầu nhập/xuất (stock-requests).
++    const resource = ["warehouse-inbound", "warehouse-outbound"].includes(current) ? "stock-requests" : current;
++    path = resource + "/" + r.id;
++    if (["qc-inspections", "warehouse-inbound", "warehouse-outbound"].includes(current))
++      builder = () => ({ version: r.version });
+   } else if (action === "edit") {
+     method = "PATCH";
+     path = current + "/" + r.id;
+diff --git a/app/public/js/inspection-workflow.js b/app/public/js/inspection-workflow.js
+index 4ee2c2f..909d014 100644
+--- a/app/public/js/inspection-workflow.js
++++ b/app/public/js/inspection-workflow.js
+@@ -1,16 +1,43 @@
+ (()=>{
+   const previousCreate=createForm,previousEdit=editForm,previousAction=actionForm,previousDetail=detail;
+   let minuteRefresh=0;
++  // UC-28 Lập biên bản kiểm kê: nút "Tạo mới" chỉ mở khi người dùng có việc
++  // lập biên bản đã sẵn sàng. Có hai nguồn:
++  //   1. Đợt kiểm tra lô (QC + đếm) được chỉ định làm người lập biên bản chung.
++  //   2. Kho trong đợt kiểm kê kho đã hoàn tất đếm, chưa có kết luận, và người
++  //      dùng là người đếm hoặc người được giao lập kết luận (API chỉ trả về
++  //      các đợt người dùng được phân công).
++  async function lotInspectionMinutes(){
++    const campaigns=(await api('quality-campaigns?per_page=100')).data;
++    return campaigns
++      .filter(c=>c.assigned_minute_author&&c.BienBanKetLuan==null)
++      .map(c=>({code:c.code,ready:Boolean(c.can_create_minute),note:c.can_create_minute?'Đã đủ kết quả, có thể lập biên bản':'Đang chờ hoàn tất kiểm đếm / QC'}));
++  }
++  async function warehouseCountMinutes(){
++    const campaigns=(await api('stocktakes?campaign_type=COUNT&per_page=100')).data;
++    const result=[];
++    for(const campaign of campaigns){
++      const detail=(await api('stocktakes/'+campaign.id)).data;
++      for(const w of detail.warehouses){
++        if(w.conclusion_status!=='DRAFT'||w.remarks!==null)continue;
++        const ready=w.status==='COMPLETED';
++        const note=ready?'Đã đếm xong, có thể lập kết luận':w.status==='COUNTING'?'Đang kiểm đếm':'Chưa bắt đầu kiểm đếm';
++        result.push({code:detail.code+' · '+(w.warehouse_name||w.warehouse_code),ready,note});
++      }
++    }
++    return result;
++  }
+   async function refreshMinuteAssignments(){
+     if(!isMysql||current!=='stocktake-minutes'||!has(['QC_INSPECTOR','STOCKTAKER']))return;
+     const token=++minuteRefresh,button=document.querySelector('#create');if(button)button.disabled=true;
+     let panel=document.querySelector('#minute-assignment-info');if(!panel){panel=document.createElement('div');panel.id='minute-assignment-info';panel.className='notice';document.querySelector('#content')?.prepend(panel);}
+     try{
+-      const campaigns=(await api('quality-campaigns?per_page=100')).data;if(token!==minuteRefresh||current!=='stocktake-minutes')return;
+-      const assigned=campaigns.filter(c=>c.assigned_minute_author&&c.BienBanKetLuan==null),ready=assigned.filter(c=>c.can_create_minute);
+-      if(!assigned.length){panel.remove();if(button)button.disabled=true;return;}
+-      panel.innerHTML=assigned.length?'<strong>Bạn được phân công lập biên bản chung</strong><div>'+assigned.map(c=>esc(c.code)+' · '+(c.BienBanKetLuan!=null?'Đã có biên bản':c.can_create_minute?'Đã đủ kết quả, có thể lập biên bản':'Đang chờ hoàn tất kiểm đếm / QC')).join('<br>')+'</div>':'Bạn chưa được chỉ định lập biên bản. Bạn vẫn có thể xem các biên bản thuộc phạm vi được phân công.';
+-      if(button){button.disabled=!ready.length;button.title=ready.length?'Lập biên bản cho đợt được chỉ định':'Chỉ nhân viên được chỉ định mới có thể tạo khi đợt đã đủ kết quả.';}
++      const work=[...await lotInspectionMinutes(),...await warehouseCountMinutes()];
++      if(token!==minuteRefresh||current!=='stocktake-minutes')return;
++      if(!work.length){panel.remove();return;}
++      const ready=work.some(w=>w.ready);
++      panel.innerHTML='<strong>Biên bản bạn được phân công lập</strong><div>'+work.map(w=>esc(w.code)+' · '+esc(w.note)).join('<br>')+'</div>';
++      if(button){button.disabled=!ready;button.title=ready?'Lập biên bản cho đợt được phân công':'Chỉ lập được khi đợt đã đủ kết quả.';}
+     }catch(e){panel.textContent='Chưa tải được thông tin phân công lập biên bản. Vui lòng tải lại trang.';}
+   }
+   window.addEventListener('DOMContentLoaded',refreshMinuteAssignments);window.addEventListener('focus',refreshMinuteAssignments);
+diff --git a/app/public/js/navigation-data.js b/app/public/js/navigation-data.js
+index e805f80..dcfbf8a 100644
+--- a/app/public/js/navigation-data.js
++++ b/app/public/js/navigation-data.js
+@@ -646,7 +646,7 @@ const warehouseNavigation = {
+       "production-reports": "Báo cáo sản xuất nhận được",
+       "finished-reports": "Báo cáo thành phẩm nhận được",
+       "stock-documents": "Hồ sơ nhập / xuất kho",
+-      "exception-proposals": "Phê duyệt xử lý hàng cách ly"
++      "exception-proposals": "Đề xuất xử lý ngoại lệ"
+     },
+     "WAREHOUSE_STAFF": {
+       "warehouse-inbound": "Nhập kho",
+diff --git a/app/public/js/workflow-forms.js b/app/public/js/workflow-forms.js
+index dbba032..0150aaf 100644
+--- a/app/public/js/workflow-forms.js
++++ b/app/public/js/workflow-forms.js
+@@ -174,7 +174,7 @@ createForm = async function () {
+                 { id: "FINISHED_PRODUCT", name: "Thành phẩm" },
+               ]) +
+               f("warehouse_id", "select", true, warehouses) +
+-              employeePicker(users) + f("conclusion_assignee_ids","select",false,[{id:"",name:"Nhân viên được phân công lập kết luận"},...users.filter(u=>u.roles.includes("QC_INSPECTOR"))])) +
++              employeePicker(users, [], ['STOCKTAKER']) + f("conclusion_assignee_ids","select",false,[{id:"",name:"Nhân viên được phân công lập kết luận"},...users.filter(u=>u.roles.includes("QC_INSPECTOR"))])) +
+           f("note", "textarea", false) +
+           "</div>";
+         if (qc) {
+@@ -1008,7 +1008,7 @@ async function dispatchForm(req) {
+           let holder=row.querySelector('.warehouse-dispatch-map');if(!holder){holder=document.createElement('div');holder.className='warehouse-dispatch-map';row.querySelector('.form-grid').append(holder);}
+           const lot=eligible.find(t=>t.id===row.querySelector('[data-key="lot_id"]').value),position=row.querySelector('[data-key="location_id"]').value;
+           const expanded=holder.querySelector('details')?.open||false,fold=document.createElement('details');fold.className='warehouse-position-picker';fold.open=expanded;const toggle=document.createElement('summary');toggle.className='button small';toggle.textContent='Xem vị trí trong kho';fold.append(toggle);
+-          fold.append(createWarehouseSeatMap({locations:l.locations.map(pos=>({...pos,stock:l.balances.filter(b=>String(b.location_id)===String(pos.id)&&freeBalance(b)>0n),selectable:req.type==='IN'||l.balances.some(b=>String(b.location_id)===String(pos.id)&&String(b.lot_id)===lot?.id&&b.quality_bucket==='AVAILABLE'&&freeBalance(b)>0n)})),selectedId:position,suggestedId:req.type==='IN'?lot?.suggested_location_id:null,suggestedIds:req.type==='IN'?(lot?.suggested_location_ids||[]):l.balances.filter(b=>String(b.lot_id)===lot?.id&&b.quality_bucket==='AVAILABLE'&&freeBalance(b)>0n).map(b=>String(b.location_id)),onSelect:pos=>{row.querySelector('[data-key="location_id"]').value=String(pos.id);updateQuantity();retryKey=crypto.randomUUID();},onZone:name=>{holder.querySelector('.warehouse-dispatch-selection').textContent=name.replace(/^Khu [A-Z] · /,'Khu ');}}));holder.replaceChildren(fold);
++          fold.append(createWarehouseSeatMap({locations:l.locations.map(pos=>({...pos,stock:l.balances.filter(b=>String(b.location_id)===String(pos.id)&&freeBalance(b)>0n),selectable:req.type==='IN'||l.balances.some(b=>String(b.location_id)===String(pos.id)&&String(b.lot_id)===lot?.id&&b.quality_bucket==='AVAILABLE'&&freeBalance(b)>0n)})),selectedId:position,suggestedId:req.type==='IN'?lot?.suggested_location_id:null,suggestedIds:req.type==='IN'?(lot?.suggested_location_ids||[]):l.balances.filter(b=>String(b.lot_id)===String(lot?.id)&&b.quality_bucket==='AVAILABLE'&&freeBalance(b)>0n).map(b=>String(b.location_id)),onSelect:pos=>{row.querySelector('[data-key="location_id"]').value=String(pos.id);updateQuantity();retryKey=crypto.randomUUID();},onZone:name=>{holder.querySelector('.warehouse-dispatch-selection').textContent=name.replace(/^Khu [A-Z] · /,'Khu ');}}));holder.replaceChildren(fold);
+           const caption=document.createElement('p');caption.className='warehouse-dispatch-selection';const pos=l.locations.find(p=>String(p.id)===position);caption.textContent=(req.type==='IN'?'Nhập vào: ':'Lấy hàng tại: ')+(pos?pos.code+' · '+(pos.zone_name||'Khu chung').replace(/^Khu [A-Z] · /,'Khu '):'Chưa chọn ô');holder.append(caption);
+           let heading=row.querySelector('.dispatch-item-title');if(!heading){heading=document.createElement('h3');heading.className='dispatch-item-title';row.prepend(heading);}heading.textContent=l.item_name;
+           if(req.type==='OUT'){
+diff --git a/app/scripts/seed-demo-workflows.cjs b/app/scripts/seed-demo-workflows.cjs
+index acec72c..cfbcddc 100644
+--- a/app/scripts/seed-demo-workflows.cjs
++++ b/app/scripts/seed-demo-workflows.cjs
+@@ -656,7 +656,7 @@ async function main() {
+     });
+     await scenario(
+       "NGOAI-LE",
+-      "UC-17: đề xuất xử lý thành phẩm lỗi chờ BGĐ duyệt",
++      "UC-17: đề xuất xử lý thành phẩm lỗi chờ chủ xưởng duyệt",
+       async () => {
+         const f = await finishedReport("NGOAI-LE");
+         const q = await inspect(
+@@ -889,7 +889,7 @@ async function main() {
+         if (stage === "APPROVED")
+           proposal = await op(
+             name + ":approve",
+-            "director",
++            "workshop",
+             `exception-proposals/${proposal.id}/review`,
+             { version: proposal.version, decision: "APPROVE" },
+           );
+diff --git a/app/src/config/navigation.js b/app/src/config/navigation.js
+index 44062ff..f6234ba 100644
+--- a/app/src/config/navigation.js
++++ b/app/src/config/navigation.js
+@@ -532,5 +532,5 @@ const menuRoles={
+ };
+ for(const item of modules){if(menuRoles[item[0]])item[3]=menuRoles[item[0]];item[4]=item[4].filter(role=>item[3].includes(role)||item[3].includes('*'));}
+ modules.push(['warehouse-inbound','Quản lý nhập kho','⇥',['WAREHOUSE_MANAGER','WAREHOUSE_STAFF'],[],'/warehouse/inbound','Tiếp nhận, phân công từng lô và đối chiếu phiếu nhập kho.'],['warehouse-outbound','Quản lý xuất kho','⇤',['WAREHOUSE_MANAGER','WAREHOUSE_STAFF'],[],'/warehouse/outbound','Phân công xuất nguyên vật liệu, giao thành phẩm và đối chiếu phiếu xuất.']);
+-const roleLabels={PLANNER:{'customer-orders':'Tiếp nhận đơn hàng','production-reports':'Báo cáo nhu cầu nhận được','finished-reports':'Báo cáo thành phẩm nhận được'},DIRECTOR:{'production-plans':'Phê duyệt kế hoạch sản xuất','business-plans':'Phê duyệt kế hoạch mua / bán','production-reports':'Báo cáo sản xuất nhận được','finished-reports':'Báo cáo thành phẩm nhận được','stock-documents':'Hồ sơ nhập / xuất kho','exception-proposals':'Phê duyệt xử lý hàng cách ly'},WAREHOUSE_STAFF:{'warehouse-inbound':'Nhập kho','warehouse-outbound':'Xuất kho'},STOCKTAKER:{'inspection-counts':'Thực hiện kiểm kê'},WORKSHOP_OWNER:{'stock-requests':'Yêu cầu nhập / xuất kho','production-plans':'Kế hoạch được giao','stock-documents':'Hồ sơ nhập / xuất kho','exception-proposals':'Phê duyệt đề xuất ngoại lệ'}};
++const roleLabels={PLANNER:{'customer-orders':'Tiếp nhận đơn hàng','production-reports':'Báo cáo nhu cầu nhận được','finished-reports':'Báo cáo thành phẩm nhận được'},DIRECTOR:{'production-plans':'Phê duyệt kế hoạch sản xuất','business-plans':'Phê duyệt kế hoạch mua / bán','production-reports':'Báo cáo sản xuất nhận được','finished-reports':'Báo cáo thành phẩm nhận được','stock-documents':'Hồ sơ nhập / xuất kho','exception-proposals':'Đề xuất xử lý ngoại lệ'},WAREHOUSE_STAFF:{'warehouse-inbound':'Nhập kho','warehouse-outbound':'Xuất kho'},STOCKTAKER:{'inspection-counts':'Thực hiện kiểm kê'},WORKSHOP_OWNER:{'stock-requests':'Yêu cầu nhập / xuất kho','production-plans':'Kế hoạch được giao','stock-documents':'Hồ sơ nhập / xuất kho','exception-proposals':'Phê duyệt đề xuất ngoại lệ'}};
+ module.exports = { labels, modules, columnsFor, fieldNames,roleLabels };
+diff --git a/app/src/modules/customer-orders/OrderService.js b/app/src/modules/customer-orders/OrderService.js
+index a807817..bbaf811 100644
+--- a/app/src/modules/customer-orders/OrderService.js
++++ b/app/src/modules/customer-orders/OrderService.js
+@@ -303,6 +303,12 @@ class OrderService {
+         [address, date, note, total, id],
+       );
+       await this.audit(connection, user, id, "UPDATE", { version: order.version }, { version: order.version + 1 }, requestId);
++      // Bộ phận kế hoạch cần biết đơn đã đổi: đơn đã tiếp nhận thì báo người
++      // tiếp nhận (có thể đã lập KHSX), đơn chưa tiếp nhận thì báo cả bộ phận.
++      const subject = `Khách hàng đã sửa đơn ${order.code}`;
++      const key = `order-${id}-updated-v${order.version + 1}`;
++      if (order.status === "RECEIVED" && order.received_by) await this.notifyUser(connection, order.received_by, id, subject, key);
++      else await this.notifyRole(connection, "PLANNER", id, subject, key);
+     });
+     return this.get(user, id);
+   }
+diff --git a/app/src/modules/exceptions/ExceptionService.js b/app/src/modules/exceptions/ExceptionService.js
+index a1d0f70..4d43639 100644
+--- a/app/src/modules/exceptions/ExceptionService.js
++++ b/app/src/modules/exceptions/ExceptionService.js
+@@ -24,11 +24,19 @@ class ExceptionService {
+       [u.id, r, action, JSON.stringify({ action }), request],
+     );
+   }
++  /** Chủ xưởng của xưởng phụ trách đề xuất (UC-17). */
++  isApprover(u, r) {
++    return (
++      u.roles.includes("WORKSHOP_OWNER") &&
++      r.workshop_id != null &&
++      (u.workshop_ids || []).map(String).includes(String(r.workshop_id))
++    );
++  }
+   dto(u, r) {
+     return {
+       ...norm(r),
+       actions:
+-        r.status === "PENDING_APPROVAL" && u.roles.includes("DIRECTOR")
++        r.status === "PENDING_APPROVAL" && this.isApprover(u, r)
+           ? ["review"]
+           : r.status === "APPROVED" && (r.action === 'QUARANTINE' || r.action === "RELEASE") && u.roles.includes("QC_INSPECTOR")
+             ? ["reinspect"]
+@@ -37,12 +45,28 @@ class ExceptionService {
+             : [],
+     };
+   }
++  async notify(c, userIds, proposal, subject, body, key) {
++    for (const userId of userIds)
++      await c.execute(
++        "INSERT INTO notifications(user_id,subject,body,resource_type,resource_id,business_key) VALUES (?,?,?,'exception-proposals',?,?) ON DUPLICATE KEY UPDATE id=notifications.id",
++        [userId, subject, body, proposal.id, key + "-" + userId],
++      );
++  }
++  /** Báo chủ xưởng phụ trách có đề xuất mới cần phê duyệt. */
++  async notifyApprovers(c, proposalId, workshopId, creatorId) {
++    const [[proposal]] = await c.execute("SELECT id,code,reason FROM exception_proposals WHERE id=?", [proposalId]);
++    const owners = await require("./proposal-workshop").ownersOf(c, workshopId, creatorId);
++    await this.notify(c, owners, proposal, "Đề xuất xử lý ngoại lệ " + proposal.code + " chờ phê duyệt", proposal.reason,
++      "exception-" + proposal.id + "-submitted");
++  }
+   async list(u,q={}) { return require('./minute-exceptions').list(this,u,q); }
+   async get(u, r) {
+     if(/^LOT-[1-9]\d*$/.test(String(r)))return require('./minute-exceptions').get(this,u,String(r).slice(4));
+-    C.fail(!u.roles.some(x=>['DIRECTOR','WAREHOUSE_MANAGER','QC_INSPECTOR'].includes(x)),'NOT_FOUND','Không tìm thấy đề xuất thuộc xưởng của bạn.',404);
+     P.role(u, P.read["exception-proposals"]);
+-    return this.legacyGet(u,r);
++    const proposal = await this.legacyGet(u, r);
++    const staff = u.roles.some((x) => ["DIRECTOR", "WAREHOUSE_MANAGER", "QC_INSPECTOR"].includes(x));
++    C.fail(!staff && !this.isApprover(u, proposal), "NOT_FOUND", "Không tìm thấy đề xuất thuộc xưởng của bạn.", 404);
++    return proposal;
+   }
+   async legacyGet(u,r) {
+     C.fail(!id(r), "NOT_FOUND", "Không tìm thấy đề xuất.", 404);
+@@ -169,13 +193,16 @@ class ExceptionService {
+         "Dòng đã có đề xuất đang hiệu lực.",
+         409,
+       );
++      // UC-17: đề xuất phải gửi được cho chủ xưởng phụ trách nguồn hàng.
++      const workshopId = await require("./proposal-workshop").requireApprover(c, { [sourceField]: sourceId }, u.id);
+       const [r] = await c.execute(
+-        "INSERT INTO exception_proposals(code,type,qc_inspection_line_id,stocktake_line_id,created_by,action,quantity,reason,resolution_note,status,version) VALUES (?,?,?,?,?,?,?,?,?,'PENDING_APPROVAL',1)",
++        "INSERT INTO exception_proposals(code,type,qc_inspection_line_id,stocktake_line_id,workshop_id,created_by,action,quantity,reason,resolution_note,status,version) VALUES (?,?,?,?,?,?,?,?,?,?,'PENDING_APPROVAL',1)",
+         [
+           await require('../../shared/readable-codes').next(c,'exception_proposals',type==='QC_FAILURE'?'DX-HANG-LOI':'DX-CHENH-LECH',b.reason),
+           type,
+           b.qc_inspection_line_id || null,
+           b.stocktake_line_id || null,
++          workshopId,
+           u.id,
+           action,
+           quantity,
+@@ -184,6 +211,7 @@ class ExceptionService {
+         ],
+       );
+       target = r.insertId;
++      await this.notifyApprovers(c, target, workshopId, u.id);
+       if (type === "STOCKTAKE_DIFFERENCE")
+         await c.execute(
+           "UPDATE stocktake_lines SET resolution_status='PENDING_APPROVAL',version=version+1 WHERE id=?",
+@@ -195,7 +223,7 @@ class ExceptionService {
+   }
+   async review(u, r, b, request) {
+     if(/^LOT-[1-9]\d*$/.test(String(r)))return require('./minute-exceptions').act(this,u,String(r).slice(4),b,'review',request);
+-    P.role(u, ["DIRECTOR"]);
++    P.role(u, ["WORKSHOP_OWNER"]);
+     C.fields(b, ["version", "decision", "reason"]);
+     b = {
+       ...b,
+@@ -215,6 +243,7 @@ class ExceptionService {
+         [r],
+       );
+       C.fail(!row, "NOT_FOUND", "Không tìm thấy đề xuất.", 404);
++      C.fail(!this.isApprover(u, row), "FORBIDDEN", "Đề xuất không thuộc xưởng bạn phụ trách.", 403);
+       C.version(row, b.version);
+       C.state(row, ["PENDING_APPROVAL"]);
+       C.fail(
+@@ -237,6 +266,15 @@ class ExceptionService {
+           [row.stocktake_line_id],
+         );
+       await this.audit(c, u, r, "REVIEW_" + b.decision, request);
++      // UC-17 5.1: báo kết quả cho người lập đề xuất.
++      await this.notify(
++        c,
++        [row.created_by],
++        row,
++        (b.decision === "APPROVED" ? "Đã duyệt đề xuất " : "Đã từ chối đề xuất ") + row.code,
++        b.decision === "APPROVED" ? "Có thể thực hiện phương án đã đề xuất." : "Lý do: " + b.reason,
++        "exception-" + row.id + "-review-" + row.version,
++      );
+     });
+     return this.get(u, r);
+   }
+diff --git a/app/src/modules/exceptions/minute-exceptions.js b/app/src/modules/exceptions/minute-exceptions.js
+index 54fdb6c..e0e1385 100644
+--- a/app/src/modules/exceptions/minute-exceptions.js
++++ b/app/src/modules/exceptions/minute-exceptions.js
+@@ -59,7 +59,9 @@ async function list(service,u,q){
+   const workshopOnly=!u.roles.some(r=>['DIRECTOR','WAREHOUSE_MANAGER'].includes(r));
+   const ids=(u.workshop_ids||[]).map(String);
+   let scope='';if(workshopOnly){scope=ids.length?' AND s.NgoaiLeMaXuong IN ('+ids.map(()=>'?').join(',')+')':' AND 1=0';params.push(...ids);}
+-  let base=" FROM (SELECT CONCAT('LOT-',s.id) AS id,s.id AS sort_id,CONCAT('NL-',s.code) AS code,s.NgoaiLeTrangThai AS status FROM stocktakes s WHERE s.BienBanTrangThai='SUBMITTED' AND s.NgoaiLeMoTa IS NOT NULL"+scope+" UNION ALL SELECT CAST(p.id AS CHAR) AS id,p.id AS sort_id,p.code,p.status FROM exception_proposals p"+(workshopOnly?' WHERE 1=0':'')+') exceptions WHERE 1=1';
++  // Chủ xưởng chỉ thấy đề xuất thuộc xưởng mình (UC-17).
++  let proposalScope='';if(workshopOnly){proposalScope=ids.length?' WHERE p.workshop_id IN ('+ids.map(()=>'?').join(',')+')':' WHERE 1=0';params.push(...ids);}
++  let base=" FROM (SELECT CONCAT('LOT-',s.id) AS id,s.id AS sort_id,CONCAT('NL-',s.code) AS code,s.NgoaiLeTrangThai AS status FROM stocktakes s WHERE s.BienBanTrangThai='SUBMITTED' AND s.NgoaiLeMoTa IS NOT NULL"+scope+" UNION ALL SELECT CAST(p.id AS CHAR) AS id,p.id AS sort_id,p.code,p.status FROM exception_proposals p"+proposalScope+') exceptions WHERE 1=1';
+   if(q.q){C.text(q.q,'q',150);base+=' AND code LIKE ?';params.push('%'+q.q+'%');}if(q.status){base+=' AND status=?';params.push(q.status);}
+   const [[n]]=await service.pool.execute('SELECT COUNT(*) AS total'+base,params);
+   const [rows]=await service.pool.execute('SELECT id'+base+' ORDER BY sort_id DESC,id DESC LIMIT ? OFFSET ?',[...params,String(p.per_page),String(p.offset)]);
+diff --git a/app/src/modules/exceptions/quarantine.js b/app/src/modules/exceptions/quarantine.js
+index 5c68e4a..91c46dc 100644
+--- a/app/src/modules/exceptions/quarantine.js
++++ b/app/src/modules/exceptions/quarantine.js
+@@ -43,9 +43,12 @@ async function create(service, u, b, request) {
+       C.fail(!balance || C.qty(allocation.quantity)+C.qty(String(held.quantity),false)+reserved>C.qty(String(balance.quantity),false),
+         'SOURCE_LIMIT_EXCEEDED','Vượt lượng cách ly còn có thể đề xuất tại vị trí.',409);
+     }
+-    const [r] = await c.execute("INSERT INTO exception_proposals(code,type,qc_inspection_line_id,created_by,action,quantity,reason,resolution_note,status,version) VALUES (?,'QUARANTINE_DISPOSITION',?,?,?,?,?,?,'PENDING_APPROVAL',1)",
+-      [await require('../../shared/readable-codes').next(c,'exception_proposals','XU-LY-HANG','KHO'),b.qc_inspection_line_id,u.id,b.action,C.decimal(C.qty(b.quantity)),b.reason,b.resolution_note]);
++    // UC-17: xác định chủ xưởng phê duyệt từ lô hàng.
++    const workshopId = await require('./proposal-workshop').requireApprover(c, { qc_inspection_line_id: b.qc_inspection_line_id }, u.id);
++    const [r] = await c.execute("INSERT INTO exception_proposals(code,type,qc_inspection_line_id,workshop_id,created_by,action,quantity,reason,resolution_note,status,version) VALUES (?,'QUARANTINE_DISPOSITION',?,?,?,?,?,?,?,'PENDING_APPROVAL',1)",
++      [await require('../../shared/readable-codes').next(c,'exception_proposals','XU-LY-HANG','KHO'),b.qc_inspection_line_id,workshopId,u.id,b.action,C.decimal(C.qty(b.quantity)),b.reason,b.resolution_note]);
+     target = r.insertId;
++    await service.notifyApprovers(c, target, workshopId, u.id);
+     for (const a of b.allocations) await c.execute('INSERT INTO exception_allocations(exception_proposal_id,location_id,quantity) VALUES (?,?,?)',[target,a.location_id,C.decimal(C.qty(a.quantity))]);
+     await service.audit(c,u,target,'CREATE_QUARANTINE',request);
+   });
+diff --git a/app/src/modules/notifications/pending-work.js b/app/src/modules/notifications/pending-work.js
+index 68a0e7d..a7c4ceb 100644
+--- a/app/src/modules/notifications/pending-work.js
++++ b/app/src/modules/notifications/pending-work.js
+@@ -23,6 +23,14 @@ module.exports=async function pendingWork(pool,user){
+  }
+  if(has('WAREHOUSE_STAFF'))for(const [resource,type]of [['warehouse-inbound','IN'],['warehouse-outbound','OUT']])await add(resource,'Chờ ghi phiếu kho',"SELECT DISTINCT r.id FROM stock_requests r JOIN stock_allocations a ON a.stock_request_id=r.id JOIN tasks t ON t.id=a.task_id WHERE r.type=? AND a.user_id=? AND t.status IN ('PLANNED','IN_PROGRESS') AND a.quantity>a.posted_quantity",[type,user.id]);
+  if(user.roles.some(r=>['DIRECTOR','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','QC_INSPECTOR','STOCKTAKER','WORKSHOP_OWNER','PLANNER','PURCHASER'].includes(r)))await add('tasks','Công việc chưa hoàn tất',"SELECT t.id FROM tasks t WHERE t.status IN ('PLANNED','IN_PROGRESS') AND (t.manager_id=? OR EXISTS(SELECT 1 FROM task_assignments a WHERE a.task_id=t.id AND a.user_id=?))",[user.id,user.id]);
++ if(has('STOCKTAKER')){
++  // UC-15: kho trong đợt kiểm kê đã bắt đầu, được giao cho người này và chưa hoàn tất đếm.
++  await add('inspection-counts','Chờ kiểm đếm kho được phân công',
++   "SELECT DISTINCT s.id FROM stocktakes s"+
++   " JOIN stocktake_warehouses w ON w.stocktake_id=s.id"+
++   " JOIN stocktake_assignments a ON a.stocktake_warehouse_id=w.id"+
++   " WHERE a.user_id=? AND s.campaign_type='COUNT' AND w.status='COUNTING'",[user.id]);
++ }
+  if(has('QC_INSPECTOR')||has('STOCKTAKER')){
+   await add('stocktake-minutes','Được phân công lập / gửi biên bản',"SELECT CONCAT('LOT-',id) AS id FROM stocktakes WHERE NguoiLapBienBanDuocChon=? AND campaign_type='QUALITY_CHECK' AND status IN ('COMPLETED','CLOSED') AND BienBanTrangThai='DRAFT'",[user.id]);
+   for(const [role,key,flag,column]of [['QC_INSPECTOR','qc-inspections','KiemChatLuong','ThucNhan'],['STOCKTAKER','inspection-counts','KiemSoLuong','SoDem']])if(has(role)){
+@@ -34,6 +42,7 @@ module.exports=async function pendingWork(pool,user){
+  if(has('WORKSHOP_OWNER')&&ids.length){const marks=ids.map(()=>'?').join(',');
+   await add('production-plans','Chờ thực hiện sản xuất',"SELECT id FROM production_plans WHERE status IN ('APPROVED','IN_PROGRESS') AND workshop_id IN ("+marks+')',ids);
+   await add('exception-proposals','Chờ quyết định của chủ xưởng',"SELECT CONCAT('LOT-',id) AS id FROM stocktakes WHERE NgoaiLeTrangThai='PENDING_APPROVAL' AND NgoaiLeMaXuong IN ("+marks+')',ids);
++  await add('exception-proposals','Chờ phê duyệt đề xuất xử lý ngoại lệ',"SELECT id FROM exception_proposals WHERE status='PENDING_APPROVAL' AND workshop_id IN ("+marks+')',ids);
+   await add('stock-requests','Yêu cầu chưa hoàn tất',"SELECT id FROM stock_requests WHERE workshop_id IN ("+marks+") AND status IN ('PENDING','PARTIALLY_FULFILLED')",ids);
+  }
+  return result;
+diff --git a/app/src/modules/stock-requests/StockRequestService.js b/app/src/modules/stock-requests/StockRequestService.js
+index b44b1bb..aacb609 100644
+--- a/app/src/modules/stock-requests/StockRequestService.js
++++ b/app/src/modules/stock-requests/StockRequestService.js
+@@ -4,6 +4,9 @@ const paginate = require("../../utils/pagination");
+ const recordCode = require("../../shared/record-code");
+ 
+ const isId = (value) => /^[1-9]\d*$/.test(String(value));
++// Số công việc kho còn hiệu lực của yêu cầu r: > 0 nghĩa là đã phân công.
++const ACTIVE_TASK_COUNT =
++  "(SELECT COUNT(*) FROM tasks t WHERE t.stock_request_id=r.id AND t.status<>'CANCELLED') AS active_task_count";
+ const sources = {
+   PURCHASE_RECEIPT: {
+     type: "IN",
+@@ -95,11 +98,18 @@ class StockRequestService {
+     result.requested_date = asDate(result.requested_date);
+     result.requested_at=result.ThoiDiemThucHien?new Date(result.ThoiDiemThucHien).toISOString():null;
+     delete result.ThoiDiemThucHien;
++    // Kho đã phân công người thực hiện (còn công việc chưa hủy).
++    result.dispatch_saved = Number(row.active_task_count || 0) > 0;
++    delete result.active_task_count;
+     result.actions = [];
++    // UC-24.1/24.2: chủ xưởng sửa/hủy khi yêu cầu chưa được xử lý, tức là
++    // còn chờ và kho chưa phân công (khớp với kiểm tra trong update/remove).
+     if (
+       user.roles.includes("WORKSHOP_OWNER") &&
++      !user.roles.includes("WAREHOUSE_MANAGER") &&
+       user.workshop_ids.includes(String(result.workshop_id)) &&
+-      result.status === "PENDING"
++      result.status === "PENDING" &&
++      !result.dispatch_saved
+     )
+       result.actions.push(...(result.production_source_mode==='MANUAL'?['delete']:['edit','delete']));
+     if (
+@@ -109,6 +119,7 @@ class StockRequestService {
+       ["PENDING", "PARTIALLY_FULFILLED"].includes(result.status)
+     )
+       result.actions.push("dispatch");
++    if (!managerCancelBlocker(user, row)) result.actions.push("delete");
+     delete result.assignee_ids;
+     return result;
+   }
+@@ -186,9 +197,9 @@ class StockRequestService {
+       params,
+     );
+     const [rows] = await this.pool.execute(
+-      "SELECT r.* FROM stock_requests r" +
++      "SELECT r.*," + ACTIVE_TASK_COUNT + " FROM stock_requests r" +
+         filter +
+-        " ORDER BY r.id DESC LIMIT ? OFFSET ?",
++        " ORDER BY CASE WHEN r.status IN ('PENDING','PARTIALLY_FULFILLED') THEN 0 ELSE 1 END, r.id DESC LIMIT ? OFFSET ?",
+       [...params, String(per_page), String(offset)],
+     );
+     return {
+@@ -205,7 +216,7 @@ class StockRequestService {
+   async load(connection, user, id, locked = false) {
+     C.fail(!isId(id), "NOT_FOUND", "Không tìm thấy yêu cầu kho.", 404);
+     const [rows] = await connection.execute(
+-      "SELECT r.*,(SELECT name FROM warehouses WHERE id=r.warehouse_id) AS warehouse_name,(SELECT name FROM workshops WHERE id=r.workshop_id) AS workshop_name,(SELECT full_name FROM users WHERE id=r.manager_id) AS manager_name,(SELECT full_name FROM users WHERE id=r.created_by) AS created_by_name,(SELECT code FROM production_plans WHERE id=r.production_plan_id) AS production_plan_code,(SELECT code FROM purchase_orders WHERE id=r.purchase_order_id) AS purchase_order_code FROM stock_requests r WHERE r.id=?" + (locked ? " FOR UPDATE" : ""),
++      "SELECT r.*," + ACTIVE_TASK_COUNT + ",(SELECT name FROM warehouses WHERE id=r.warehouse_id) AS warehouse_name,(SELECT name FROM workshops WHERE id=r.workshop_id) AS workshop_name,(SELECT full_name FROM users WHERE id=r.manager_id) AS manager_name,(SELECT full_name FROM users WHERE id=r.created_by) AS created_by_name,(SELECT code FROM production_plans WHERE id=r.production_plan_id) AS production_plan_code,(SELECT code FROM purchase_orders WHERE id=r.purchase_order_id) AS purchase_order_code FROM stock_requests r WHERE r.id=?" + (locked ? " FOR UPDATE" : ""),
+       [id],
+     );
+     C.fail(!rows.length, "NOT_FOUND", "Không tìm thấy yêu cầu kho.", 404);
+@@ -727,37 +738,33 @@ class StockRequestService {
+     return this.get(user, id);
+   }
+ 
++  /**
++   * UC-24.2 Xóa (hủy) yêu cầu nhập/xuất.
++   * - Chủ xưởng: hủy yêu cầu của xưởng mình khi còn chờ xử lý và chưa phân công.
++   * - Quản lý kho phụ trách: hủy cả yêu cầu đã phân công nhưng chưa ghi phiếu,
++   *   trước ngày giờ thực hiện; các công việc kho đi kèm bị hủy theo.
++   * Sau khi hủy, những người liên quan được thông báo.
++   */
+   async remove(user, id, body, requestId) {
+-    P.role(user, ["WORKSHOP_OWNER"]);
++    const byManager = user.roles.includes("WAREHOUSE_MANAGER");
++    if (!byManager) P.role(user, ["WORKSHOP_OWNER"]);
+     C.fields(body, ["version"]);
+-    C.fail(
+-      !Number.isInteger(body.version),
+-      "VALIDATION_ERROR",
+-      "Thiếu phiên bản yêu cầu.",
+-    );
++    C.fail(!Number.isInteger(body.version), "VALIDATION_ERROR", "Thiếu phiên bản yêu cầu.");
+     const connection = await this.pool.getConnection();
+     try {
+       await connection.beginTransaction();
+       const row = await this.load(connection, user, id, true);
+       C.version(row, body.version);
+-      C.state(row, ["PENDING"]);
+-      await this.assertNotUsedForPurchase(connection, row);
+-      const [[tasks]] = await connection.execute(
+-        "SELECT COUNT(*) AS total FROM tasks WHERE stock_request_id=? AND status<>'CANCELLED'",
+-        [id],
+-      );
+-      C.fail(
+-        Number(tasks.total) > 0,
+-        "INVALID_STATE",
+-        "Yêu cầu đã được phân công.",
+-        409,
+-      );
+-      if(row.production_source_mode==='MANUAL') {
+-        const [used]=await connection.execute('SELECT o.id FROM finished_report_outputs o JOIN lots l ON l.id=o.lot_id WHERE l.production_receipt_request_id=? LIMIT 1',[id]);
+-        C.fail(used.length,'IN_USE','Đợt nhập đã được dùng trong báo cáo tổng kết.',409);
+-        const [quality]=await connection.execute("SELECT q.id FROM qc_inspection_lines q JOIN lots l ON l.id=q.lot_id WHERE l.production_receipt_request_id=? UNION ALL SELECT q.lot_id FROM quality_campaign_lots q JOIN lots l ON l.id=q.lot_id JOIN stocktakes s ON s.id=q.campaign_id WHERE l.production_receipt_request_id=? AND s.status IN ('PLANNED','IN_PROGRESS')",[id,id]);
+-        C.fail(quality.length,'IN_USE','Đợt nhập đã được lên lịch hoặc ghi kết quả QC, không hủy dữ liệu nguồn.',409);
++      if (byManager) {
++        const blocker = managerCancelBlocker(user, row);
++        C.fail(blocker, blocker?.code, blocker?.message, 409);
++      } else {
++        C.state(row, ["PENDING"]);
++        await this.assertNotDispatched(connection, id);
+       }
++      await this.assertSourceNotUsed(connection, row);
++
++      const cancelledTasks = await this.cancelWarehouseTasks(connection, id);
+       await connection.execute(
+         "UPDATE stock_requests SET status='CANCELLED',version=version+1 WHERE id=?",
+         [id],
+@@ -768,10 +775,11 @@ class StockRequestService {
+           user.id,
+           id,
+           JSON.stringify({ status: row.status }),
+-          JSON.stringify({ status: "CANCELLED" }),
++          JSON.stringify({ status: "CANCELLED", by: byManager ? "WAREHOUSE_MANAGER" : "WORKSHOP_OWNER", cancelled_task_ids: cancelledTasks.map((t) => t.id) }),
+           requestId,
+         ],
+       );
++      await this.notifyCancelled(connection, user, row, cancelledTasks);
+       await connection.commit();
+     } catch (error) {
+       await connection.rollback();
+@@ -781,6 +789,94 @@ class StockRequestService {
+     }
+     return this.get(user, id);
+   }
++
++  /** Chủ xưởng chỉ hủy được khi kho chưa phân công người thực hiện. */
++  async assertNotDispatched(connection, id) {
++    const [[tasks]] = await connection.execute(
++      "SELECT COUNT(*) AS total FROM tasks WHERE stock_request_id=? AND status<>'CANCELLED'",
++      [id],
++    );
++    C.fail(Number(tasks.total) > 0, "INVALID_STATE", "Yêu cầu đã được phân công; liên hệ quản lý kho để hủy.", 409);
++  }
++
++  /** Ràng buộc chung: dữ liệu nguồn của yêu cầu chưa được dùng ở nghiệp vụ sau. */
++  async assertSourceNotUsed(connection, row) {
++    await this.assertNotUsedForPurchase(connection, row);
++    if (row.production_source_mode !== "MANUAL") return;
++    const [used] = await connection.execute(
++      "SELECT o.id FROM finished_report_outputs o JOIN lots l ON l.id=o.lot_id WHERE l.production_receipt_request_id=? LIMIT 1",
++      [row.id],
++    );
++    C.fail(used.length, "IN_USE", "Đợt nhập đã được dùng trong báo cáo tổng kết.", 409);
++    const [quality] = await connection.execute(
++      "SELECT q.id FROM qc_inspection_lines q JOIN lots l ON l.id=q.lot_id WHERE l.production_receipt_request_id=?" +
++        " UNION ALL SELECT q.lot_id FROM quality_campaign_lots q JOIN lots l ON l.id=q.lot_id JOIN stocktakes s ON s.id=q.campaign_id" +
++        " WHERE l.production_receipt_request_id=? AND s.status IN ('PLANNED','IN_PROGRESS')",
++      [row.id, row.id],
++    );
++    C.fail(quality.length, "IN_USE", "Đợt nhập đã được lên lịch hoặc ghi kết quả QC, không hủy dữ liệu nguồn.", 409);
++  }
++
++  /** Hủy các công việc kho chưa xong của yêu cầu; trả về để báo cho nhân viên. */
++  async cancelWarehouseTasks(connection, id) {
++    const [tasks] = await connection.execute(
++      "SELECT DISTINCT t.id,t.code,a.user_id FROM tasks t JOIN stock_allocations a ON a.task_id=t.id" +
++        " WHERE t.stock_request_id=? AND t.status IN ('PLANNED','IN_PROGRESS') FOR UPDATE",
++      [id],
++    );
++    if (tasks.length)
++      await connection.execute(
++        "UPDATE tasks SET status='CANCELLED',version=version+1 WHERE stock_request_id=? AND status IN ('PLANNED','IN_PROGRESS')",
++        [id],
++      );
++    return tasks.map((t) => ({ id: String(t.id), code: t.code, user_id: String(t.user_id) }));
++  }
++
++  /**
++   * UC-24.2 bước 4: thông báo hủy.
++   * Chủ xưởng hủy → báo quản lý kho phụ trách.
++   * Quản lý kho hủy → báo chủ xưởng của xưởng và nhân viên kho có việc bị hủy.
++   */
++  async notifyCancelled(connection, user, row, cancelledTasks) {
++    const recipients = new Set();
++    if (row.manager_id) recipients.add(String(row.manager_id));
++    const [owners] = await connection.execute(
++      "SELECT DISTINCT wu.user_id FROM workshop_users wu JOIN user_roles ur ON ur.user_id=wu.user_id JOIN roles r ON r.id=ur.role_id WHERE wu.workshop_id=? AND r.code='WORKSHOP_OWNER'",
++      [row.workshop_id],
++    );
++    owners.forEach((o) => recipients.add(String(o.user_id)));
++    cancelledTasks.forEach((t) => recipients.add(t.user_id));
++    recipients.delete(String(user.id));
++    for (const recipient of recipients)
++      await connection.execute(
++        "INSERT INTO notifications(user_id,subject,body,resource_type,resource_id,business_key) VALUES (?,?,?,'stock-requests',?,?) ON DUPLICATE KEY UPDATE id=notifications.id",
++        [
++          recipient,
++          "Yêu cầu " + row.code + " đã bị hủy",
++          (user.full_name || "Người phụ trách") + " đã hủy yêu cầu" +
++            (cancelledTasks.length ? "; các công việc kho " + [...new Set(cancelledTasks.map((t) => t.code))].join(", ") + " cũng bị hủy." : "."),
++          row.id,
++          "stock-request-" + row.id + "-cancelled-" + recipient,
++        ],
++      );
++  }
++}
++
++/**
++ * Lý do quản lý kho KHÔNG được hủy yêu cầu, hoặc null nếu được hủy.
++ * Dùng chung cho nút "Hủy" (present) và kiểm tra ở API (remove) để hai nơi
++ * luôn khớp nhau.
++ */
++function managerCancelBlocker(user, row) {
++  const deny = (code, message) => ({ code, message });
++  if (!user.roles.includes("WAREHOUSE_MANAGER")) return deny("FORBIDDEN", "Chỉ quản lý kho phụ trách được hủy.");
++  if (String(row.manager_id) !== String(user.id)) return deny("FORBIDDEN", "Không phụ trách yêu cầu này.");
++  if (row.purpose === "MATERIAL_PURCHASE") return deny("INVALID_STATE", "Yêu cầu này không thuộc điều phối kho.");
++  // Đã ghi phiếu một phần thì trạng thái là PARTIALLY_FULFILLED: không hủy toàn bộ được nữa.
++  if (row.status !== "PENDING") return deny("INVALID_STATE", "Chỉ hủy được yêu cầu chưa ghi phiếu kho nào.");
++  if (row.ThoiDiemThucHien && new Date(row.ThoiDiemThucHien).getTime() <= Date.now())
++    return deny("INVALID_STATE", "Chỉ được hủy trước ngày giờ thực hiện.");
++  return null;
+ }
+ 
+ module.exports = StockRequestService;
+diff --git a/app/src/modules/stocktakes/StocktakeService.js b/app/src/modules/stocktakes/StocktakeService.js
+index b5bdc5d..9cb297e 100644
+--- a/app/src/modules/stocktakes/StocktakeService.js
++++ b/app/src/modules/stocktakes/StocktakeService.js
+@@ -234,8 +234,10 @@ class StocktakeService {
+           [w.warehouse_id],
+         );
+         C.fail(!warehouses.length, "VALIDATION_ERROR", "Kho không hoạt động.");
++        // UC-13/UC-15: đợt kiểm kê kho được giao cho Ban kiểm kê. QA/QC chỉ
++        // được chọn ở ô "lập kết luận", không làm người đếm.
+         const [assigned] = await c.execute(
+-          "SELECT DISTINCT u.id FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE u.status='ACTIVE' AND r.code IN ('STOCKTAKER','QC_INSPECTOR') AND u.id IN (" +
++          "SELECT DISTINCT u.id FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE u.status='ACTIVE' AND r.code='STOCKTAKER' AND u.id IN (" +
+             w.assignee_ids.map(() => "?").join(",") +
+             ")",
+           w.assignee_ids,
+@@ -243,7 +245,7 @@ class StocktakeService {
+         C.fail(
+           assigned.length !== w.assignee_ids.length,
+           "VALIDATION_ERROR",
+-          "Người đếm không đúng vai trò.",
++          "Người đếm phải là nhân viên Ban kiểm kê đang hoạt động.",
+         );
+         const [sw] = await c.execute(
+           "INSERT INTO stocktake_warehouses(stocktake_id,warehouse_id,status,version) VALUES (?,?,'PLANNED',1)",
+@@ -314,6 +316,7 @@ class StocktakeService {
+             "UPDATE stocktake_warehouses SET status='COUNTING',snapshot_at=UTC_TIMESTAMP(6),version=version+1 WHERE id=?",
+             [w.id],
+           );
++          await this.notifyCounters(c, r, w);
+         } else {
+           C.fail(
+             w.status !== "COMPLETED" || w.conclusion_status !== "SUBMITTED",
+@@ -345,6 +348,33 @@ class StocktakeService {
+     });
+     return this.get(u, s);
+   }
++  /**
++   * Báo cho từng người đếm rằng kho được giao đã mở để kiểm đếm.
++   * Thông báo gắn với chức năng "Thực hiện kiểm kê" (inspection-counts),
++   * vì Ban kiểm kê thao tác ở đó chứ không mở trang lập đợt.
++   */
++  async notifyCounters(c, stocktake, stocktakeWarehouse) {
++    const [[warehouse]] = await c.execute(
++      "SELECT name FROM warehouses WHERE id=?",
++      [stocktakeWarehouse.warehouse_id],
++    );
++    const [counters] = await c.execute(
++      "SELECT user_id FROM stocktake_assignments WHERE stocktake_warehouse_id=?",
++      [stocktakeWarehouse.id],
++    );
++    for (const counter of counters) {
++      await c.execute(
++        "INSERT INTO notifications(user_id,subject,body,resource_type,resource_id,business_key) VALUES (?,?,?,'inspection-counts',?,?) ON DUPLICATE KEY UPDATE id=notifications.id",
++        [
++          counter.user_id,
++          "Bắt đầu kiểm đếm: " + (warehouse?.name || "kho được giao"),
++          "Đợt " + stocktake.code + " đã bắt đầu. Mở Thực hiện kiểm kê để nhập số đếm.",
++          stocktake.id,
++          "stocktake-" + stocktake.id + "-warehouse-" + stocktakeWarehouse.id + "-counter-" + counter.user_id,
++        ],
++      );
++    }
++  }
+   async counts(u, s, w, b) {
+     P.role(u, ["STOCKTAKER", "QC_INSPECTOR"]);
+     C.fields(b, ["lines"]);
+diff --git a/app/src/modules/tasks/TaskService.js b/app/src/modules/tasks/TaskService.js
+index 3cf2a1b..aacc737 100644
+--- a/app/src/modules/tasks/TaskService.js
++++ b/app/src/modules/tasks/TaskService.js
+@@ -82,7 +82,7 @@ class TaskService {
+       params,
+     );
+     const [rows] = await this.pool.execute(
+-      "SELECT t.*" + base + " ORDER BY t.id DESC LIMIT ? OFFSET ?",
++      "SELECT t.*" + base + " ORDER BY CASE WHEN t.status IN ('PLANNED','IN_PROGRESS') THEN 0 ELSE 1 END, t.id DESC LIMIT ? OFFSET ?",
+       [...params, String(per_page), String(offset)],
+     );
+     return {
+@@ -122,13 +122,15 @@ class TaskService {
+       ["PLANNED", "IN_PROGRESS"].includes(row.status)
+     )
+       actions.push("cancelAllocation");
+-    if (
++    const directorManaged =
+       user.roles.includes("DIRECTOR") &&
+       !row.stock_request_id &&
+       (!row.stocktake_id||(row.task_type==='LOT_INSPECTION'&&row.status==='PLANNED')) &&
+-      !["COMPLETED", "CANCELLED"].includes(row.status)
+-    )
+-      actions.push("edit", "delete");
++      !["COMPLETED", "CANCELLED"].includes(row.status);
++    // UC-25.1: sửa được khi chưa hoàn tất/hủy.
++    if (directorManaged) actions.push("edit");
++    // UC-25.2 ngoại lệ 4.1: công việc đang diễn ra thì không được xóa.
++    if (directorManaged && !isUnderway(row)) actions.push("delete");
+     if (
+       !row.stock_request_id &&
+       !row.stocktake_id &&
+@@ -173,7 +175,12 @@ class TaskService {
+       actions,
+     };
+   }
+-  async validate(c, b, exclude = null) {
++  /**
++   * @param exclude  id công việc đang sửa (bỏ qua khi kiểm tra trùng lịch)
++   * @param keptStart true khi sửa mà giữ nguyên giờ bắt đầu: công việc đã bắt
++   *                  đầu từ hôm trước vẫn sửa được tiêu đề, người, giờ kết thúc.
++   */
++  async validate(c, b, exclude = null, keptStart = false) {
+     C.text(b.title, "title", 200);
+     C.text(b.description || "", "description", 5000, false);
+     C.fail(
+@@ -188,7 +195,8 @@ class TaskService {
+       "Khoảng thời gian không hợp lệ.",
+     );
+     const localDay = value => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Ho_Chi_Minh', year:'numeric',month:'2-digit',day:'2-digit'}).format(value);
+-    C.fail(localDay(start) < C.today(), 'VALIDATION_ERROR', 'Ngày phân công không được trong quá khứ.');
++    if (!keptStart) C.fail(localDay(start) < C.today(), 'VALIDATION_ERROR', 'Ngày phân công không được trong quá khứ.');
++    C.fail(keptStart && end <= new Date(), 'VALIDATION_ERROR', 'Giờ kết thúc mới phải sau thời điểm hiện tại.');
+     C.fail(
+       !Array.isArray(b.assignee_ids) ||
+         !b.assignee_ids.length ||
+@@ -322,7 +330,8 @@ class TaskService {
+         409,
+       );
+       const next = { ...row, ...b };
+-      const value = await this.validate(c, next, id);
++      const keptStart = b.start_at === undefined || new Date(b.start_at).getTime() === new Date(row.start_at).getTime();
++      const value = await this.validate(c, next, id, keptStart);
+       if(row.task_type==='LOT_INSPECTION'){
+         const [[campaign]]=await c.execute('SELECT * FROM stocktakes WHERE id=? FOR UPDATE',[row.stocktake_id]);C.state(campaign,['PLANNED']);
+         require('../../shared/qc-schedule-dates').validateStart(next.start_at,row.inspection.expected_date?[{received_date:row.inspection.expected_date}]:[]);
+@@ -353,6 +362,17 @@ class TaskService {
+           [id, who],
+         );
+       await this.audit(c, user, id, "UPDATE", b, requestId);
++      // Báo cho người được thêm, người bị bỏ và người vẫn giữ công việc.
++      const before = new Set(row.assignee_ids.map(String));
++      const after = new Set(value.ids.map(String));
++      for (const who of after)
++        await notifyAssignee(c, who, id, locked[0].version,
++          before.has(who) ? "Công việc được cập nhật: " + next.title : "Công việc mới: " + next.title,
++          before.has(who) ? "Ban giám đốc đã sửa thông tin hoặc thời gian công việc." : next.description || "Bạn được phân công thực hiện công việc.");
++      for (const who of before)
++        if (!after.has(who))
++          await notifyAssignee(c, who, id, locked[0].version, "Bạn không còn được phân công: " + next.title,
++            "Ban giám đốc đã đổi người thực hiện công việc.");
+     });
+     return this.get(user, id);
+   }
+@@ -366,6 +386,12 @@ class TaskService {
+         [id],
+       );
+       C.version(locked[0], b.version);
++      C.fail(
++        isUnderway(row),
++        "INVALID_STATE",
++        "Công việc đang được tiến hành, không thể xóa.",
++        409,
++      );
+       C.fail(
+         !row.actions.includes("delete"),
+         "INVALID_STATE",
+@@ -378,6 +404,8 @@ class TaskService {
+       );
+       await this.audit(c, user, id, "CANCEL", b, requestId);
+       if(row.task_type==='LOT_INSPECTION')await c.execute("UPDATE stocktakes SET status='CANCELLED',version=version+1 WHERE id=? AND status='PLANNED'",[row.stocktake_id]);
++      for (const who of row.assignee_ids)
++        await notifyAssignee(c, who, id, locked[0].version, "Công việc đã hủy: " + row.title, "Ban giám đốc đã hủy công việc này.");
+     });
+     return this.get(user, id);
+   }
+@@ -413,4 +441,16 @@ class TaskService {
+     return this.get(user, id);
+   }
+ }
++/** Công việc đã bắt đầu: đang thực hiện, hoặc đã tới giờ bắt đầu theo lịch. */
++function isUnderway(task) {
++  return task.status === "IN_PROGRESS" || new Date(task.start_at).getTime() <= Date.now();
++}
++
++async function notifyAssignee(c, userId, taskId, version, subject, body) {
++  await c.execute(
++    "INSERT INTO notifications(user_id,subject,body,resource_type,resource_id,business_key) VALUES (?,?,?,'tasks',?,?) ON DUPLICATE KEY UPDATE id=notifications.id",
++    [userId, subject, body, taskId, "task-" + taskId + "-v" + version + "-" + userId],
++  );
++}
++
+ module.exports = TaskService;
+diff --git a/app/src/modules/warehouse/WarehouseFlowService.js b/app/src/modules/warehouse/WarehouseFlowService.js
+index 12f2ad7..87c800e 100644
+--- a/app/src/modules/warehouse/WarehouseFlowService.js
++++ b/app/src/modules/warehouse/WarehouseFlowService.js
+@@ -375,6 +375,14 @@ class WarehouseFlowService {
+         "SELECT a.*,t.code AS task_code FROM stock_allocations a JOIN tasks t ON t.id=a.task_id WHERE a.stock_request_id=? AND t.status<>'CANCELLED'",
+         [requestId],
+       );
++      // First dispatch is the initial save. The execution-time cutoff applies
++      // when replacing an already saved assignment.
++      C.fail(
++        old.length > 0 && request.ThoiDiemThucHien && new Date(request.ThoiDiemThucHien).getTime() <= Date.now(),
++        "INVALID_STATE",
++        "Chỉ được sửa phân công trước ngày giờ thực hiện.",
++        409,
++      );
+       if(body.allocation_mode==='REPLACE_PENDING'){
+         if(old.length&&require('../../shared/warehouse-allocation-plan').unchanged(old,body.allocations)){
+           const tasks=[...new Map(old.filter(a=>C.qty(String(a.quantity),false)>C.qty(String(a.posted_quantity),false)).map(a=>[String(a.task_id),{id:String(a.task_id),assignee_id:String(a.user_id),code:a.task_code}])).values()];
+diff --git a/app/src/shared/ModuleRoutes.js b/app/src/shared/ModuleRoutes.js
+index 897bbd8..dc24cc1 100644
+--- a/app/src/shared/ModuleRoutes.js
++++ b/app/src/shared/ModuleRoutes.js
+@@ -1143,7 +1143,9 @@ module.exports = (runtime) => {
+   );
+   router.delete(
+     "/stock-requests/:id",
+-    role(P.editable["stock-requests"]),
++    // Chủ xưởng hủy yêu cầu của mình; quản lý kho phụ trách hủy yêu cầu chưa ghi
++    // phiếu. Điều kiện chi tiết nằm ở StockRequestService.remove().
++    role(["WORKSHOP_OWNER", "WAREHOUSE_MANAGER"]),
+     async (req, res) =>
+       ok(
+         req,
+diff --git a/app/src/shared/TestResetRoutes.js b/app/src/shared/TestResetRoutes.js
+index cd7f642..b522785 100644
+--- a/app/src/shared/TestResetRoutes.js
++++ b/app/src/shared/TestResetRoutes.js
+@@ -32,7 +32,14 @@ module.exports = (execute = require('./reset-monolith').reset) => {
+       while (pending > 0 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
+       C.fail(pending > 0, "TEST_RESET_BUSY", "Còn thao tác đang chạy; chưa xóa dữ liệu. Vui lòng thử lại sau.", 409);
+       uncertain = true;
+-      const result = await execute({key,actor:{id:req.user.id,session_version:req.user.session_version}});
++      let result;
++      try {
++        result = await execute({key,actor:{id:req.user.id,session_version:req.user.session_version}});
++      } catch (error) {
++        // A failed reset must not leave the in-memory gate closed forever.
++        uncertain = false;
++        throw error;
++      }
+       uncertain = false;
+       await new Promise((resolve, reject) => req.session.destroy(e => e ? reject(e) : resolve()));
+       ok(req, res, result);
+diff --git a/app/src/shared/reset-monolith.js b/app/src/shared/reset-monolith.js
+index fc02774..b9c68c1 100644
+--- a/app/src/shared/reset-monolith.js
++++ b/app/src/shared/reset-monolith.js
+@@ -1,6 +1,6 @@
+ const fs=require('node:fs'),path=require('node:path'),mysql=require('mysql2/promise');
+ const q=v=>{if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(v))throw Error('Invalid identifier');return '`'+v+'`'};
+-const retained=new Set(['NguoiDung','VaiTro','NguoiDungVaiTro','NguoiDungXuong','BoPhan','NhanVien','KhachHang','Xuong','NhaCungCap','LoaiHang','DonViTinh','MatHang','NguyenVatLieu','ThanhPham','Kho','ViTriKho','LichSuCSDL']);
++const retained=new Set(['NguoiDung','VaiTro','NguoiDungVaiTro','NguoiDungXuong','BoPhan','NhanVien','KhachHang','Xuong','NhaCungCap','LoaiHang','DonViTinh','MatHang','NguyenVatLieu','ThanhPham','Kho','ViTriKho','LichSuCSDL','users','roles','user_roles','customers','workshops','workshop_users','suppliers','warehouses','warehouse_locations','categories','units','items']);
+ async function reset({key,actor}){
+  if(!require('../config/reset-tools').enabled())throw Error('Test reset disabled');
+  const c=await mysql.createConnection({host:process.env.DB_HOST,port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:process.env.DB_NAME,dateStrings:true,supportBigNumbers:true,bigNumberStrings:true});
+@@ -11,9 +11,11 @@ async function reset({key,actor}){
+   fs.mkdirSync(dir,{recursive:true,mode:0o700});
+   if(fs.existsSync(receipt)){const previous=JSON.parse(fs.readFileSync(receipt));if(previous.actor!==String(actor.id))throw Error('Reset key belongs to another account');return previous.result}
+   const [tables]=await c.execute("SELECT TABLE_NAME name FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME");
++  const [views]=await c.execute("SELECT TABLE_NAME name FROM information_schema.VIEWS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME");
++  const [triggers]=await c.execute("SELECT TRIGGER_NAME name FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE() ORDER BY TRIGGER_NAME");
+   const backup=path.join(dir,'reset-'+key+'.sql'),fd=fs.openSync(backup,'wx',0o600);
+   try{
+-   fs.writeSync(fd,'-- Backup before development reset\nSET FOREIGN_KEY_CHECKS=0;\n');
++   fs.writeSync(fd,'-- Backup before development reset\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n');
+    await c.query('START TRANSACTION WITH CONSISTENT SNAPSHOT');
+    for(const {name}of tables){
+     const [[ddl]]=await c.query('SHOW CREATE TABLE '+q(name));fs.writeSync(fd,ddl['Create Table']+';\n');
+@@ -22,11 +24,25 @@ async function reset({key,actor}){
+     const [rows]=await c.query('SELECT '+writable.map(x=>q(x.name)).join(',')+' FROM '+q(name));
+     for(const row of rows)fs.writeSync(fd,'INSERT INTO '+q(name)+' ('+writable.map(x=>q(x.name)).join(',')+') VALUES ('+writable.map(x=>c.escape(row[x.name]&&typeof row[x.name]==='object'&&!Buffer.isBuffer(row[x.name])?JSON.stringify(row[x.name]):row[x.name])).join(',')+');\n');
+    }
++   for(const {name}of views){
++    const [[ddl]]=await c.query('SHOW CREATE VIEW '+q(name));
++    fs.writeSync(fd,'DROP VIEW IF EXISTS '+q(name)+';\n'+ddl['Create View']+';\n');
++   }
++   for(const {name}of triggers){
++    const [[ddl]]=await c.query('SHOW CREATE TRIGGER '+q(name));
++    fs.writeSync(fd,'DROP TRIGGER IF EXISTS '+q(name)+';\n'+ddl['SQL Original Statement']+';\n');
++   }
+    await c.commit();fs.writeSync(fd,'SET FOREIGN_KEY_CHECKS=1;\n');fs.fsyncSync(fd);
+   }finally{fs.closeSync(fd)}
+   await c.query('SET FOREIGN_KEY_CHECKS=0');await c.beginTransaction();
+   const targets=tables.filter(t=>!retained.has(t.name));
+   try{for(const {name}of targets)await c.query('DELETE FROM '+q(name));await c.commit()}catch(e){await c.rollback();throw e}finally{await c.query('SET FOREIGN_KEY_CHECKS=1')}
++  // Opening stock is part of the reset baseline, so clear its seed marker and
++  // recreate it after transactional test data has been removed.
++  await c.execute("DELETE FROM LichSuCSDL WHERE Ten='demo_material_queue_v2'");
++  // Use the application's SQL compatibility layer; the active development DB
++  // may use the legacy Vietnamese table names beneath the domain API.
++  await require('../../database/seeders/queue-demo').seed(require('../config/database').getPool());
+   const checkpoints=path.join(dir,'demo-workflows');
+   if(fs.existsSync(checkpoints)){const saved=path.join(dir,'cleared-fixtures-'+key);fs.mkdirSync(saved,{recursive:true});for(const file of fs.readdirSync(checkpoints).filter(f=>/^[a-f0-9]{16}\.json$/.test(f)))fs.renameSync(path.join(checkpoints,file),path.join(saved,file));}
+   const result={backup,cleared_tables:targets.length,message:'Đã xóa dữ liệu nghiệp vụ. Tài khoản và danh mục được giữ nguyên. Vui lòng đăng nhập lại.'};
+diff --git a/app/src/views/layouts/main.ejs b/app/src/views/layouts/main.ejs
+index 48f5700..e6dc7d7 100644
+--- a/app/src/views/layouts/main.ejs
++++ b/app/src/views/layouts/main.ejs
+@@ -1,21 +1,23 @@
+ <!doctype html>
+ <html lang="vi">
+ <head>
++  <% const assetVersion = '20261104-restore-2'; %>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+   <title><%= title %> · Sweet Bakery</title>
+-  <link rel="stylesheet" href="/css/main.css">
+-  <link rel="stylesheet" href="/css/admin.css">
++  <link rel="stylesheet" href="/css/main.css?v=<%= assetVersion %>">
++  <link rel="stylesheet" href="/css/admin.css?v=<%= assetVersion %>">
+   <script src="/js/admin-ui.js" defer></script>
+   <script src="/js/navigation-data.js" defer></script><script src="/js/presentation.js" defer></script><script src="/js/app.js" defer></script><script src="/js/forms.js" defer></script><script src="/js/workflow-forms.js" defer></script><script src="/js/source-imports.js" defer></script><script src="/js/production-report-forms.js" defer></script>
+   <script src="/js/warehouse-lookup.js" defer></script>
+   <script src="/js/warehouse-seats.js" defer></script>
+-  <link rel="stylesheet" href="/css/warehouse-seats.css">
+-  <link rel="stylesheet" href="/css/warehouse-lookup.css">
++  <link rel="stylesheet" href="/css/warehouse-seats.css?v=<%= assetVersion %>">
++  <link rel="stylesheet" href="/css/warehouse-lookup.css?v=<%= assetVersion %>">
+   <script src="/js/category-images.js" defer></script>
+   <script src="/js/task-inspection-forms.js" defer></script>
+   <script src="/js/minute-exception-forms.js" defer></script>
+   <script src="/js/stock-request-workflow.js" defer></script>
+   <script src="/js/inspection-workflow.js" defer></script>
++  <script src="/js/warehouse-count-assignments.js" defer></script>
+   <script src="/js/quality-problems.js" defer></script>
+   <script src="/js/function-badges.js" defer></script>
+   <script src="/js/preproduction.js" defer></script>
+@@ -25,10 +27,10 @@
+   <script src="/js/catalog-browser.js" defer></script>
+   <script src="/js/material-prices.js" defer></script>
+   <script src="/js/decimal-inputs.js" defer></script>
+-  <link rel="stylesheet" href="/css/catalog-accounts.css">
+-  <link rel="stylesheet" href="/css/workspace.css">
++  <link rel="stylesheet" href="/css/catalog-accounts.css?v=<%= assetVersion %>">
++  <link rel="stylesheet" href="/css/workspace.css?v=<%= assetVersion %>">
+   <script src="/js/workspace.js" defer></script>
+-  <link rel="stylesheet" href="/css/catalog-refinement.css">
++  <link rel="stylesheet" href="/css/catalog-refinement.css?v=<%= assetVersion %>">
+   <script src="/js/actor-workspace.js" defer></script>
+   <script src="/js/purchase-plan-check.js" defer></script>
+   <script src="/js/purchase-budget.js" defer></script>

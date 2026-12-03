@@ -12,6 +12,8 @@ const pageSize = 20;
 const isMysql = JSON.parse(app.dataset.boot || "{}").storage === "mysql";
 const labels = warehouseNavigation.labels;
 const modules = warehouseNavigation.modules;
+// Trạng thái trong ô lọc của từng chức năng: PHP gửi qua data-status-filters (khai báo ở config/trang_thai_loc.php).
+const statusFilters = JSON.parse(app.dataset.statusFilters || "{}");
 const has = (roles) =>
     roles.includes("*") || user.roles.some((r) => roles.includes(r)),
   available = () => modules.filter((m) => has(m[3])).map(m=>{const copy=[...m];for(const role of user.roles){const name=warehouseNavigation.roleLabels?.[role]?.[m[0]];if(name){copy[1]=name;break;}}return copy;}),
@@ -221,7 +223,7 @@ async function render() {
           ? '<button class="button" id="export">↗ Xuất CSV</button>'
           : "",
     ) +
-    `<div class="panel"><form class="filters" id="filters">${report ? "" : `<div><label for="q">Tìm kiếm</label><input id="q" name="q" placeholder="Tìm mã, tên chứng từ…"></div><div><label for="status">Trạng thái</label><select id="status" name="status"><option value="">Tất cả trạng thái</option>${["SUBMITTED", "RECEIVED", "PENDING", "PENDING_APPROVAL", "APPROVED", "DRAFT", "IN_PROGRESS", "COMPLETED", "POSTED", "CLOSED", "REJECTED"].map((s) => `<option value="${s}">${labels[s]}</option>`).join("")}</select></div>`}${report ? '<div><label for="warehouse_id">Kho hàng</label><select name="warehouse_id" id="warehouse_id"><option value="">Tất cả kho</option>'+reportWarehouses.map((warehouse) => `<option value="${esc(warehouse.id)}">${esc(warehouse.name || warehouse.code)}</option>`).join('')+'</select></div>' + (current === "reports/inventory" ? '<div><label for="as_of">Mốc thời gian</label><input type="datetime-local" name="as_of" id="as_of"></div>' : '<div><label for="from">Từ ngày</label><input type="date" name="from" id="from"></div><div><label for="to">Đến ngày</label><input type="date" name="to" id="to"></div>') : ""}<button class="button" type="submit">Lọc dữ liệu</button><button class="button" type="button" id="reset">Xóa lọc</button></form><div id="table" class="loading">Đang tải dữ liệu…</div></div>`;
+    `<div class="panel"><form class="filters" id="filters">${report ? "" : `<div><label for="q">Tìm kiếm</label><input id="q" name="q" placeholder="Tìm mã, tên chứng từ…"></div>${statusFilterHTML()}`}${report ? '<div><label for="warehouse_id">Kho hàng</label><select name="warehouse_id" id="warehouse_id"><option value="">Tất cả kho</option>'+reportWarehouses.map((warehouse) => `<option value="${esc(warehouse.id)}">${esc(warehouse.name || warehouse.code)}</option>`).join('')+'</select></div>' + (current === "reports/inventory" ? '<div><label for="as_of">Mốc thời gian</label><input type="datetime-local" name="as_of" id="as_of"></div>' : '<div><label for="from">Từ ngày</label><input type="date" name="from" id="from"></div><div><label for="to">Đến ngày</label><input type="date" name="to" id="to"></div>') : ""}<button class="button" type="submit">Lọc dữ liệu</button><button class="button" type="button" id="reset">Xóa lọc</button></form><div id="table" class="loading">Đang tải dữ liệu…</div></div>`;
   document
     .querySelector("#create")
     ?.addEventListener("click", () => createForm());
@@ -614,12 +616,21 @@ window.addEventListener("DOMContentLoaded", () => {
     );
 });
 
-function statusBadge(value) {
+// Khóa nhãn của một trạng thái: riêng đơn hàng có tên khác (giống nhan_trang_thai trong config/trinh_bay.php).
+function statusKey(value) {
   if (current === "customer-orders") {
-    if (value === "APPROVED" && has(["CUSTOMER"]))
-      return badge("CUSTOMER_ACCEPTED");
-    if (value === "RECEIVED") return badge("ORDER_PENDING_REVIEW");
-    if (value === "SUBMITTED") return badge("ORDER_SUBMITTED");
+    if (value === "APPROVED" && has(["CUSTOMER"])) return "CUSTOMER_ACCEPTED";
+    if (value === "RECEIVED") return "ORDER_PENDING_REVIEW";
+    if (value === "SUBMITTED") return "ORDER_SUBMITTED";
   }
-  return badge(value);
+  return value;
+}
+function statusBadge(value) {
+  return badge(statusKey(value));
+}
+// Ô lọc "Trạng thái": chỉ các trạng thái của chức năng đang mở; chức năng không lọc theo trạng thái thì không hiện ô này.
+function statusFilterHTML() {
+  const values = statusFilters[current] || [];
+  if (!values.length) return "";
+  return `<div><label for="status">Trạng thái</label><select id="status" name="status"><option value="">Tất cả trạng thái</option>${values.map((s) => `<option value="${esc(s)}">${esc(labels[statusKey(s)] || s)}</option>`).join("")}</select></div>`;
 }

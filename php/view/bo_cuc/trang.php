@@ -51,15 +51,22 @@
 </head>
 
 <body>
-    <div id="app" data-boot="<?= e($boot) ?>">
+    <div id="app" data-boot="<?= e($boot) ?>" data-status-filters="<?= e(ma_hoa_json(trang_thai_loc())) ?>">
         <?php if ($user): ?>
-
-        <div class="layout"><?php require __DIR__ . '/menu.php' ?><main><?php require __DIR__ . '/dau_trang.php' ?><div
-                    class="content" id="content"><?php require __DIR__ . '/../' . $view . '.php' ?></div>
+        <!-- Đã đăng nhập: menu bên trái + đầu trang + nội dung của chức năng ($view do controller chọn) -->
+        <div class="layout">
+            <?php require __DIR__ . '/menu.php' ?>
+            <main>
+                <?php require __DIR__ . '/dau_trang.php' ?>
+                <div class="content" id="content">
+                    <?php require __DIR__ . '/../' . $view . '.php' ?>
+                </div>
             </main>
         </div>
-        <?php else: ?><?php require __DIR__ . '/../' . $view . '.php' ?><?php endif ?>
-
+        <?php else: ?>
+        <!-- Chưa đăng nhập (trang đăng nhập): chỉ có nội dung -->
+        <?php require __DIR__ . '/../' . $view . '.php' ?>
+        <?php endif ?>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
     <dialog id="modal">
