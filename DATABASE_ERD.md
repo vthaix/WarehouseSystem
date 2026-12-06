@@ -1,8 +1,6 @@
 # Mô hình quan hệ CSDL – Sweet Bakery (WarehouseSystem)
 
-CSDL MySQL 8 (utf8mb4, InnoDB) gồm **62 bảng** và **150 khóa ngoại**, sinh tự động từ tệp `warehouse.sql`. Sơ đồ dùng Mermaid `erDiagram`, GitHub tự hiển thị khi xem tệp này.
-
-**Ký hiệu:** `PK` khóa chính · `FK` khóa ngoại · `UK` duy nhất. Nhãn trên đường nối là cột khóa ngoại. `||--o{` một – nhiều (FK bắt buộc), `|o--o{` một – nhiều (FK cho phép NULL), `--o|` một – một.
+CSDL gồm 62 bảng. Mỗi khung là một bảng: tên bảng ở trên, bên dưới là các thuộc tính; `PK` là khóa chính, `FK` là khóa ngoại. Mũi tên đi từ bảng chứa khóa ngoại tới bảng được tham chiếu, nhãn trên mũi tên là tên cột khóa ngoại.
 
 ## Mục lục
 
@@ -20,1849 +18,1811 @@ CSDL MySQL 8 (utf8mb4, InnoDB) gồm **62 bảng** và **150 khóa ngoại**, si
 
 ## 1. Sơ đồ tổng quát
 
-Toàn bộ 62 bảng và tất cả quan hệ (chỉ hiện cột khóa để sơ đồ gọn; đầy đủ cột xem ở các nhóm bên dưới).
+Toàn bộ 62 bảng và các quan hệ; để gọn, sơ đồ này chỉ ghi các cột PK/FK. Đầy đủ thuộc tính xem ở các nhóm bên dưới.
 
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    BanBaoCaoSanXuat {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaKeHoachSanXuat FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaThanhPhamCu UK
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class BanBaoCaoSanXuat {
+        MaBanGhi PK
+        MaKeHoachSanXuat FK
+        MaNguoiTao FK
     }
-    BanDeXuatXuLyNgoaiLe {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaChiTietKiemTraChatLuong FK
-        bigint_unsigned MaChiTietKiemKe FK
-        bigint_unsigned MaXuong FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaNguoiDuyet FK
+    class BanDeXuatXuLyNgoaiLe {
+        MaBanGhi PK
+        MaChiTietKiemTraChatLuong FK
+        MaChiTietKiemKe FK
+        MaXuong FK
+        MaNguoiTao FK
+        MaNguoiDuyet FK
     }
-    BienDongKho {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaChiTietLo FK
-        bigint_unsigned MaViTriKho FK
-        bigint_unsigned MaChiTietPhieuKho FK
-        bigint_unsigned MaDeXuatXuLy FK
-        bigint_unsigned MaChiTietKiemKe FK
-        bigint_unsigned MaNguoiTao FK
-        varchar(150) KhoaNghiepVu UK
+    class BienDongKho {
+        MaBanGhi PK
+        MaChiTietLo FK
+        MaViTriKho FK
+        MaChiTietPhieuKho FK
+        MaDeXuatXuLy FK
+        MaChiTietKiemKe FK
+        MaNguoiTao FK
     }
-    BoDemMaNghiepVu {
-        varchar(140) Nhom PK
+    class BoDemMaNghiepVu {
+        Nhom PK
     }
-    BoPhan {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
+    class BoPhan {
+        MaBanGhi PK
     }
-    ChiTietBaoCaoSanXuat {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaBaoCaoSanXuat FK
-        bigint_unsigned MaMatHang FK
+    class ChiTietBaoCaoSanXuat {
+        MaBanGhi PK
+        MaBaoCaoSanXuat FK
+        MaMatHang FK
     }
-    ChiTietDonHang {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaDonHang FK
-        bigint_unsigned MaMatHang FK
+    class ChiTietDonHang {
+        MaBanGhi PK
+        MaDonHang FK
+        MaMatHang FK
     }
-    ChiTietDonMuaHang {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaDonMuaHang FK
-        bigint_unsigned MaChiTietKeHoachKinhDoanh FK
-        bigint_unsigned MaMatHang FK
-        bigint_unsigned MaNhaCungCap FK
+    class ChiTietDonMuaHang {
+        MaBanGhi PK
+        MaDonMuaHang FK
+        MaChiTietKeHoachKinhDoanh FK
+        MaMatHang FK
+        MaNhaCungCap FK
     }
-    ChiTietKeHoachMuaBan {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaKeHoachKinhDoanh FK
-        bigint_unsigned MaMatHang FK
+    class ChiTietKeHoachMuaBan {
+        MaBanGhi PK
+        MaKeHoachKinhDoanh FK
+        MaMatHang FK
     }
-    ChiTietKeHoachSanXuat {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaKeHoachSanXuat FK
-        bigint_unsigned MaMatHang FK
-        bigint_unsigned MaNguyenLieuCu UK
+    class ChiTietKeHoachSanXuat {
+        MaBanGhi PK
+        MaKeHoachSanXuat FK
+        MaMatHang FK
     }
-    ChiTietKetQuaKiemTraQCAC {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaPhieuKiemTraChatLuong FK
-        bigint_unsigned MaChiTietLo FK, UK
+    class ChiTietKetQuaKiemTraQCAC {
+        MaBanGhi PK
+        MaPhieuKiemTraChatLuong FK
+        MaChiTietLo FK
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK
-        varchar(50) Ma UK
-        bigint_unsigned MaMatHang FK
-        bigint_unsigned MaChiTietDonMuaHang FK
-        bigint_unsigned MaKeHoachSanXuat FK
-        bigint_unsigned MaLoHang FK
-        bigint_unsigned MaYeuCauNhapThanhPham FK
+    class ChiTietLo {
+        MaBanGhi PK
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    ChiTietLoBaoCaoSanXuat {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaBaoCaoThanhPham FK
-        bigint_unsigned MaChiTietLo FK, UK
-        bigint_unsigned MaChiTietBaoCao FK
+    class ChiTietLoBaoCaoSanXuat {
+        MaBanGhi PK
+        MaBaoCaoThanhPham FK
+        MaChiTietLo FK
+        MaChiTietBaoCao FK
     }
-    ChiTietLoTraVe {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaLoHang FK
-        bigint_unsigned MaChiTietLoGoc FK
-        bigint_unsigned MaDeXuatXuLy FK, UK
-        bigint_unsigned MaChiTietKiemTraChatLuong FK, UK
-        bigint_unsigned MaChiTietPhieuXuat FK
-        bigint_unsigned MaChiTietLoNhan FK, UK
-        bigint_unsigned MaViTriNhan FK
+    class ChiTietLoTraVe {
+        MaBanGhi PK
+        MaLoHang FK
+        MaChiTietLoGoc FK
+        MaDeXuatXuLy FK
+        MaChiTietKiemTraChatLuong FK
+        MaChiTietPhieuXuat FK
+        MaChiTietLoNhan FK
+        MaViTriNhan FK
     }
-    ChiTietPhieuKho {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaPhieuKho FK
-        bigint_unsigned MaChiTietYeuCauKho FK
-        bigint_unsigned MaChiTietLo FK
-        bigint_unsigned MaViTriKho FK
-        bigint_unsigned MaPhanCongKho FK
-        bigint_unsigned MaChiTietTraVe FK
+    class ChiTietPhieuKho {
+        MaBanGhi PK
+        MaPhieuKho FK
+        MaChiTietYeuCauKho FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        MaPhanCongKho FK
+        MaChiTietTraVe FK
     }
-    ChiTietPhieuKiemKe {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaKhoKiemKe FK
-        bigint_unsigned MaChiTietLo FK
-        bigint_unsigned MaViTriKho FK
-        bigint_unsigned MaNguoiDem FK
+    class ChiTietPhieuKiemKe {
+        MaBanGhi PK
+        MaKhoKiemKe FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        MaNguoiDem FK
     }
-    ChiTietPhieuYeuCauNhapXuat {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaYeuCauKho FK
-        bigint_unsigned MaMatHang FK
+    class ChiTietPhieuYeuCauNhapXuat {
+        MaBanGhi PK
+        MaYeuCauKho FK
+        MaMatHang FK
     }
-    ChungTuBuQC {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaKetQuaKiemTra FK
-        bigint_unsigned MaNguoiTao FK
+    class ChungTuBuQC {
+        MaBanGhi PK
+        MaKetQuaKiemTra FK
+        MaNguoiTao FK
     }
-    CongViec {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaDotKiemKe FK
-        bigint_unsigned MaDonMuaHang FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaYeuCauKho FK
-        bigint_unsigned MaNguoiPhuTrach FK
+    class CongViec {
+        MaBanGhi PK
+        MaDotKiemKe FK
+        MaDonMuaHang FK
+        MaNguoiTao FK
+        MaYeuCauKho FK
+        MaNguoiPhuTrach FK
     }
-    DonHang {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaKhachHang FK
-        bigint_unsigned MaNguoiTiepNhan FK
-        bigint_unsigned MaNguoiDuyet FK
+    class DonHang {
+        MaBanGhi PK
+        MaKhachHang FK
+        MaNguoiTiepNhan FK
+        MaNguoiDuyet FK
     }
-    DonMuaHang {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaKeHoachKinhDoanh FK, UK
-        bigint_unsigned MaNhaCungCap FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaBaoCaoSanXuat FK
+    class DonMuaHang {
+        MaBanGhi PK
+        MaKeHoachKinhDoanh FK
+        MaNhaCungCap FK
+        MaNguoiTao FK
+        MaBaoCaoSanXuat FK
     }
-    DonViTinh {
-        bigint_unsigned MaBanGhi PK
-        varchar(20) Ma UK
+    class DonViTinh {
+        MaBanGhi PK
     }
-    DotKiemKe {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaKeHoachMuaQC FK
-        bigint_unsigned MaKeHoachSanXuatQC FK
+    class DotKiemKe {
+        MaBanGhi PK
+        MaNguoiTao FK
+        MaKeHoachMuaQC FK
+        MaKeHoachSanXuatQC FK
     }
-    KeHoachMuaBan {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaNhaCungCap FK
-        bigint_unsigned MaKhachHang FK
-        bigint_unsigned MaDonHang FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaNguoiDuyet FK
-        bigint_unsigned MaYeuCauNguon FK
-        bigint_unsigned MaKeHoachSanXuat FK
-        bigint_unsigned MaBaoCaoSanXuat FK
-        bigint_unsigned MaBaoCaoThanhPham FK
-        bigint_unsigned MaBienBanBu FK
+    class KeHoachMuaBan {
+        MaBanGhi PK
+        MaNhaCungCap FK
+        MaKhachHang FK
+        MaDonHang FK
+        MaNguoiTao FK
+        MaNguoiDuyet FK
+        MaYeuCauNguon FK
+        MaKeHoachSanXuat FK
+        MaBaoCaoSanXuat FK
+        MaBaoCaoThanhPham FK
+        MaBienBanBu FK
     }
-    KeHoachSanXuat {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaDonHang FK
-        bigint_unsigned MaXuong FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaBienBanBu FK
+    class KeHoachSanXuat {
+        MaBanGhi PK
+        MaDonHang FK
+        MaXuong FK
+        MaNguoiTao FK
+        MaBienBanBu FK
     }
-    KetQuaKiemTraQCAC {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaNguoiKiemTra FK
-        bigint_unsigned MaLichKiemTra FK
+    class KetQuaKiemTraQCAC {
+        MaBanGhi PK
+        MaNguoiKiemTra FK
+        MaLichKiemTra FK
     }
-    KetQuaXuLyNgoaiLe {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaDeXuatXuLy FK
-        bigint_unsigned MaNguoiDuyet FK
+    class KetQuaXuLyNgoaiLe {
+        MaBanGhi PK
+        MaDeXuatXuLy FK
+        MaNguoiDuyet FK
     }
-    KhachHang {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaNguoiDung FK, UK
-        varchar(40) Ma UK
+    class KhachHang {
+        MaBanGhi PK
+        MaNguoiDung FK
     }
-    Kho {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaXuong FK
+    class Kho {
+        MaBanGhi PK
+        MaXuong FK
     }
-    LanThuDangNhap {
-        char(64) KhoaLanThu PK
+    class LanThuDangNhap {
+        KhoaLanThu PK
     }
-    LichSuCSDL {
-        varchar(150) Ten PK
+    class LichSuCSDL {
+        Ten PK
     }
-    LichSuDoiMa {
-        varchar(80) BangDuLieu PK
-        bigint_unsigned MaBanGhiNguon PK
-        varchar(100) MaCu PK
+    class LichSuDoiMa {
+        BangDuLieu PK
+        MaBanGhiNguon PK
+        MaCu PK
     }
-    LoHang {
-        bigint_unsigned MaBanGhi PK
-        varchar(50) Ma UK
-        bigint_unsigned MaNguoiNhanTra FK
-        bigint_unsigned MaKhoNhanTra FK
-        bigint_unsigned MaNguoiLapTra FK
-        bigint_unsigned MaKeHoachNhapThanhPham FK, UK
+    class LoHang {
+        MaBanGhi PK
+        MaNguoiNhanTra FK
+        MaKhoNhanTra FK
+        MaNguoiLapTra FK
+        MaKeHoachNhapThanhPham FK
     }
-    LoLichKiemTra {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaLichKiemTra FK
-        bigint_unsigned MaChiTietLo FK
+    class LoLichKiemTra {
+        MaBanGhi PK
+        MaLichKiemTra FK
+        MaChiTietLo FK
     }
-    LoaiHang {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        varchar(150) Ten UK
+    class LoaiHang {
+        MaBanGhi PK
     }
-    MatHang {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaLoaiHang FK
-        bigint_unsigned MaDonViTinh FK
-        varchar(40) Ma UK
+    class MatHang {
+        MaBanGhi PK
+        MaLoaiHang FK
+        MaDonViTinh FK
     }
-    NguoiDung {
-        bigint_unsigned MaBanGhi PK
-        varchar(80) TenDangNhap UK
-        varchar(254) ThuDienTu UK
+    class NguoiDung {
+        MaBanGhi PK
     }
-    NguoiDungVaiTro {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaNguoiDung FK
-        bigint_unsigned MaVaiTro FK
+    class NguoiDungVaiTro {
+        MaBanGhi PK
+        MaNguoiDung FK
+        MaVaiTro FK
     }
-    NguoiDungXuong {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaXuong FK
-        bigint_unsigned MaNguoiDung FK
+    class NguoiDungXuong {
+        MaBanGhi PK
+        MaXuong FK
+        MaNguoiDung FK
     }
-    NguyenVatLieu {
-        bigint_unsigned MaMatHang PK, FK
+    class NguyenVatLieu {
+        MaMatHang PK/FK
     }
-    NhaCungCap {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
+    class NhaCungCap {
+        MaBanGhi PK
     }
-    NhanVien {
-        bigint_unsigned MaNguoiDung PK, FK
-        varchar(40) MaNhanVien UK
-        bigint_unsigned MaBoPhan FK
+    class NhanVien {
+        MaNguoiDung PK/FK
+        MaBoPhan FK
     }
-    NhatKyHeThong {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaNguoiThucHien FK
+    class NhatKyHeThong {
+        MaBanGhi PK
+        MaNguoiThucHien FK
     }
-    PhanBoXuLy {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaDeXuatXuLy FK
-        bigint_unsigned MaViTriKho FK
+    class PhanBoXuLy {
+        MaBanGhi PK
+        MaDeXuatXuLy FK
+        MaViTriKho FK
     }
-    PhanCongCongViec {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaCongViec FK
-        bigint_unsigned MaNguoiDung FK
+    class PhanCongCongViec {
+        MaBanGhi PK
+        MaCongViec FK
+        MaNguoiDung FK
     }
-    PhanCongKetLuanKiemKe {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaPhieuKiemKe FK
-        bigint_unsigned MaNguoiDung FK
+    class PhanCongKetLuanKiemKe {
+        MaBanGhi PK
+        MaPhieuKiemKe FK
+        MaNguoiDung FK
     }
-    PhanCongKho {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaYeuCauKho FK
-        bigint_unsigned MaCongViec FK
-        bigint_unsigned MaChiTietYeuCauKho FK
-        bigint_unsigned MaNguoiDung FK
-        bigint_unsigned MaChiTietLo FK
-        bigint_unsigned MaViTriKho FK
+    class PhanCongKho {
+        MaBanGhi PK
+        MaYeuCauKho FK
+        MaCongViec FK
+        MaChiTietYeuCauKho FK
+        MaNguoiDung FK
+        MaChiTietLo FK
+        MaViTriKho FK
     }
-    PhanCongKiemKe {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaKhoKiemKe FK
-        bigint_unsigned MaNguoiDung FK
+    class PhanCongKiemKe {
+        MaBanGhi PK
+        MaKhoKiemKe FK
+        MaNguoiDung FK
     }
-    PhanCongLichKiemTra {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaLichKiemTra FK
-        bigint_unsigned MaNguoiDung FK
+    class PhanCongLichKiemTra {
+        MaBanGhi PK
+        MaLichKiemTra FK
+        MaNguoiDung FK
     }
-    PhienDangNhap {
-        varchar(128) MaPhien PK
+    class PhienDangNhap {
+        MaPhien PK
     }
-    PhieuKho {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaYeuCauKho FK
-        bigint_unsigned MaKho FK
-        bigint_unsigned MaNguoiGhiSo FK
-        varchar(100) KhoaChongLap UK
-        bigint_unsigned MaCongViec FK
-        bigint_unsigned MaLoTraVe FK, UK
+    class PhieuKho {
+        MaBanGhi PK
+        MaYeuCauKho FK
+        MaKho FK
+        MaNguoiGhiSo FK
+        MaCongViec FK
+        MaLoTraVe FK
     }
-    PhieuKiemKe {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaDotKiemKe FK
-        bigint_unsigned MaKho FK
+    class PhieuKiemKe {
+        MaBanGhi PK
+        MaDotKiemKe FK
+        MaKho FK
     }
-    PhieuYeuCauNhapXuat {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
-        bigint_unsigned MaDonMuaHang FK
-        bigint_unsigned MaKeHoachKinhDoanh FK
-        bigint_unsigned MaKeHoachSanXuat FK
-        bigint_unsigned MaXuong FK
-        bigint_unsigned MaKho FK
-        bigint_unsigned MaNguoiTao FK
-        bigint_unsigned MaBaoCaoSanXuat FK
-        bigint_unsigned MaNguoiPhuTrach FK
+    class PhieuYeuCauNhapXuat {
+        MaBanGhi PK
+        MaDonMuaHang FK
+        MaKeHoachKinhDoanh FK
+        MaKeHoachSanXuat FK
+        MaXuong FK
+        MaKho FK
+        MaNguoiTao FK
+        MaBaoCaoSanXuat FK
+        MaNguoiPhuTrach FK
     }
-    TaiKiemChatLuong {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaDeXuatXuLy FK
-        bigint_unsigned MaNguoiKiemTra FK
+    class TaiKiemChatLuong {
+        MaBanGhi PK
+        MaDeXuatXuLy FK
+        MaNguoiKiemTra FK
     }
-    ThanhPham {
-        bigint_unsigned MaMatHang PK, FK
+    class ThanhPham {
+        MaMatHang PK/FK
     }
-    ThongBao {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaNguoiDung FK
+    class ThongBao {
+        MaBanGhi PK
+        MaNguoiDung FK
     }
-    ThucKiemKeHoachMua {
-        bigint_unsigned MaDot PK, FK
-        bigint_unsigned MaDongDonMua PK, FK
-        bigint_unsigned MaLo FK
+    class ThucKiemKeHoachMua {
+        MaDot PK/FK
+        MaDongDonMua PK/FK
+        MaLo FK
     }
-    TonKho {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaChiTietLo FK
-        bigint_unsigned MaViTriKho FK
+    class TonKho {
+        MaBanGhi PK
+        MaChiTietLo FK
+        MaViTriKho FK
     }
-    VaiTro {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
+    class VaiTro {
+        MaBanGhi PK
     }
-    ViTriKho {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaKho FK
-        bigint_unsigned MaLoaiHangPhuTrach FK
+    class ViTriKho {
+        MaBanGhi PK
+        MaKho FK
+        MaLoaiHangPhuTrach FK
     }
-    Xuong {
-        bigint_unsigned MaBanGhi PK
-        varchar(40) Ma UK
+    class Xuong {
+        MaBanGhi PK
     }
-    YeuCauChongLap {
-        bigint_unsigned MaBanGhi PK
-        bigint_unsigned MaNguoiDung FK
+    class YeuCauChongLap {
+        MaBanGhi PK
+        MaNguoiDung FK
     }
-    KeHoachSanXuat ||--o{ BanBaoCaoSanXuat : "MaKeHoachSanXuat"
-    NguoiDung ||--o{ BanBaoCaoSanXuat : "MaNguoiTao"
-    Xuong |o--o{ BanDeXuatXuLyNgoaiLe : "MaXuong"
-    ChiTietPhieuKiemKe |o--o{ BanDeXuatXuLyNgoaiLe : "MaChiTietKiemKe"
-    ChiTietKetQuaKiemTraQCAC |o--o{ BanDeXuatXuLyNgoaiLe : "MaChiTietKiemTraChatLuong"
-    NguoiDung |o--o{ BanDeXuatXuLyNgoaiLe : "MaNguoiDuyet"
-    NguoiDung ||--o{ BanDeXuatXuLyNgoaiLe : "MaNguoiTao"
-    ChiTietPhieuKiemKe |o--o{ BienDongKho : "MaChiTietKiemKe"
-    ChiTietPhieuKho |o--o{ BienDongKho : "MaChiTietPhieuKho"
-    BanDeXuatXuLyNgoaiLe |o--o{ BienDongKho : "MaDeXuatXuLy"
-    ChiTietLo ||--o{ BienDongKho : "MaChiTietLo"
-    NguoiDung ||--o{ BienDongKho : "MaNguoiTao"
-    ViTriKho ||--o{ BienDongKho : "MaViTriKho"
-    BanBaoCaoSanXuat ||--o{ ChiTietBaoCaoSanXuat : "MaBaoCaoSanXuat"
-    MatHang ||--o{ ChiTietBaoCaoSanXuat : "MaMatHang"
-    DonHang ||--o{ ChiTietDonHang : "MaDonHang"
-    MatHang ||--o{ ChiTietDonHang : "MaMatHang"
-    NhaCungCap |o--o{ ChiTietDonMuaHang : "MaNhaCungCap"
-    ChiTietKeHoachMuaBan |o--o{ ChiTietDonMuaHang : "MaChiTietKeHoachKinhDoanh"
-    DonMuaHang ||--o{ ChiTietDonMuaHang : "MaDonMuaHang"
-    MatHang ||--o{ ChiTietDonMuaHang : "MaMatHang"
-    KeHoachMuaBan ||--o{ ChiTietKeHoachMuaBan : "MaKeHoachKinhDoanh"
-    MatHang ||--o{ ChiTietKeHoachMuaBan : "MaMatHang"
-    KeHoachSanXuat ||--o{ ChiTietKeHoachSanXuat : "MaKeHoachSanXuat"
-    MatHang ||--o{ ChiTietKeHoachSanXuat : "MaMatHang"
-    ChiTietLo ||--o| ChiTietKetQuaKiemTraQCAC : "MaChiTietLo"
-    KetQuaKiemTraQCAC ||--o{ ChiTietKetQuaKiemTraQCAC : "MaPhieuKiemTraChatLuong"
-    LoHang |o--o{ ChiTietLo : "MaLoHang"
-    PhieuYeuCauNhapXuat |o--o{ ChiTietLo : "MaYeuCauNhapThanhPham"
-    ChiTietDonMuaHang |o--o{ ChiTietLo : "MaChiTietDonMuaHang"
-    KeHoachSanXuat |o--o{ ChiTietLo : "MaKeHoachSanXuat"
-    MatHang ||--o{ ChiTietLo : "MaMatHang"
-    ChiTietBaoCaoSanXuat |o--o{ ChiTietLoBaoCaoSanXuat : "MaChiTietBaoCao"
-    BanBaoCaoSanXuat ||--o{ ChiTietLoBaoCaoSanXuat : "MaBaoCaoThanhPham"
-    ChiTietLo ||--o| ChiTietLoBaoCaoSanXuat : "MaChiTietLo"
-    BanDeXuatXuLyNgoaiLe |o--o| ChiTietLoTraVe : "MaDeXuatXuLy"
-    ChiTietLo ||--o{ ChiTietLoTraVe : "MaChiTietLoGoc"
-    LoHang ||--o{ ChiTietLoTraVe : "MaLoHang"
-    ChiTietLo |o--o| ChiTietLoTraVe : "MaChiTietLoNhan"
-    ChiTietPhieuKho |o--o{ ChiTietLoTraVe : "MaChiTietPhieuXuat"
-    ViTriKho |o--o{ ChiTietLoTraVe : "MaViTriNhan"
-    ChiTietKetQuaKiemTraQCAC |o--o| ChiTietLoTraVe : "MaChiTietKiemTraChatLuong"
-    ChiTietLoTraVe |o--o{ ChiTietPhieuKho : "MaChiTietTraVe"
-    ChiTietPhieuYeuCauNhapXuat |o--o{ ChiTietPhieuKho : "MaChiTietYeuCauKho"
-    ChiTietLo ||--o{ ChiTietPhieuKho : "MaChiTietLo"
-    PhieuKho ||--o{ ChiTietPhieuKho : "MaPhieuKho"
-    ViTriKho ||--o{ ChiTietPhieuKho : "MaViTriKho"
-    PhanCongKho |o--o{ ChiTietPhieuKho : "MaPhanCongKho"
-    PhieuKiemKe ||--o{ ChiTietPhieuKiemKe : "MaKhoKiemKe"
-    ChiTietLo ||--o{ ChiTietPhieuKiemKe : "MaChiTietLo"
-    NguoiDung |o--o{ ChiTietPhieuKiemKe : "MaNguoiDem"
-    ViTriKho ||--o{ ChiTietPhieuKiemKe : "MaViTriKho"
-    MatHang ||--o{ ChiTietPhieuYeuCauNhapXuat : "MaMatHang"
-    PhieuYeuCauNhapXuat ||--o{ ChiTietPhieuYeuCauNhapXuat : "MaYeuCauKho"
-    KetQuaKiemTraQCAC ||--o{ ChungTuBuQC : "MaKetQuaKiemTra"
-    NguoiDung ||--o{ ChungTuBuQC : "MaNguoiTao"
-    DonMuaHang |o--o{ CongViec : "MaDonMuaHang"
-    DotKiemKe |o--o{ CongViec : "MaDotKiemKe"
-    NguoiDung ||--o{ CongViec : "MaNguoiTao"
-    NguoiDung |o--o{ CongViec : "MaNguoiPhuTrach"
-    PhieuYeuCauNhapXuat |o--o{ CongViec : "MaYeuCauKho"
-    KhachHang ||--o{ DonHang : "MaKhachHang"
-    NguoiDung |o--o{ DonHang : "MaNguoiDuyet"
-    NguoiDung |o--o{ DonHang : "MaNguoiTiepNhan"
-    BanBaoCaoSanXuat |o--o{ DonMuaHang : "MaBaoCaoSanXuat"
-    KeHoachMuaBan |o--o| DonMuaHang : "MaKeHoachKinhDoanh"
-    NguoiDung ||--o{ DonMuaHang : "MaNguoiTao"
-    NhaCungCap |o--o{ DonMuaHang : "MaNhaCungCap"
-    KeHoachMuaBan |o--o{ DotKiemKe : "MaKeHoachMuaQC"
-    KeHoachSanXuat |o--o{ DotKiemKe : "MaKeHoachSanXuatQC"
-    NguoiDung ||--o{ DotKiemKe : "MaNguoiTao"
-    BanBaoCaoSanXuat |o--o{ KeHoachMuaBan : "MaBaoCaoSanXuat"
-    BanBaoCaoSanXuat |o--o{ KeHoachMuaBan : "MaBaoCaoThanhPham"
-    DotKiemKe |o--o{ KeHoachMuaBan : "MaBienBanBu"
-    DonHang |o--o{ KeHoachMuaBan : "MaDonHang"
-    KhachHang |o--o{ KeHoachMuaBan : "MaKhachHang"
-    NguoiDung |o--o{ KeHoachMuaBan : "MaNguoiDuyet"
-    NguoiDung ||--o{ KeHoachMuaBan : "MaNguoiTao"
-    NhaCungCap |o--o{ KeHoachMuaBan : "MaNhaCungCap"
-    PhieuYeuCauNhapXuat |o--o{ KeHoachMuaBan : "MaYeuCauNguon"
-    KeHoachSanXuat |o--o{ KeHoachMuaBan : "MaKeHoachSanXuat"
-    DotKiemKe |o--o{ KeHoachSanXuat : "MaBienBanBu"
-    DonHang ||--o{ KeHoachSanXuat : "MaDonHang"
-    NguoiDung ||--o{ KeHoachSanXuat : "MaNguoiTao"
-    Xuong ||--o{ KeHoachSanXuat : "MaXuong"
-    DotKiemKe |o--o{ KetQuaKiemTraQCAC : "MaLichKiemTra"
-    NguoiDung ||--o{ KetQuaKiemTraQCAC : "MaNguoiKiemTra"
-    BanDeXuatXuLyNgoaiLe ||--o{ KetQuaXuLyNgoaiLe : "MaDeXuatXuLy"
-    NguoiDung ||--o{ KetQuaXuLyNgoaiLe : "MaNguoiDuyet"
-    NguoiDung ||--o| KhachHang : "MaNguoiDung"
-    Xuong |o--o{ Kho : "MaXuong"
-    KeHoachSanXuat |o--o| LoHang : "MaKeHoachNhapThanhPham"
-    Kho |o--o{ LoHang : "MaKhoNhanTra"
-    NguoiDung |o--o{ LoHang : "MaNguoiLapTra"
-    NguoiDung |o--o{ LoHang : "MaNguoiNhanTra"
-    DotKiemKe ||--o{ LoLichKiemTra : "MaLichKiemTra"
-    ChiTietLo ||--o{ LoLichKiemTra : "MaChiTietLo"
-    DonViTinh ||--o{ MatHang : "MaDonViTinh"
-    LoaiHang ||--o{ MatHang : "MaLoaiHang"
-    NguoiDung ||--o{ NguoiDungVaiTro : "MaNguoiDung"
-    VaiTro ||--o{ NguoiDungVaiTro : "MaVaiTro"
-    NguoiDung ||--o{ NguoiDungXuong : "MaNguoiDung"
-    Xuong ||--o{ NguoiDungXuong : "MaXuong"
-    MatHang ||--o| NguyenVatLieu : "MaMatHang"
-    BoPhan |o--o{ NhanVien : "MaBoPhan"
-    NguoiDung ||--o| NhanVien : "MaNguoiDung"
-    NguoiDung |o--o{ NhatKyHeThong : "MaNguoiThucHien"
-    BanDeXuatXuLyNgoaiLe ||--o{ PhanBoXuLy : "MaDeXuatXuLy"
-    ViTriKho ||--o{ PhanBoXuLy : "MaViTriKho"
-    CongViec ||--o{ PhanCongCongViec : "MaCongViec"
-    NguoiDung ||--o{ PhanCongCongViec : "MaNguoiDung"
-    NguoiDung ||--o{ PhanCongKetLuanKiemKe : "MaNguoiDung"
-    PhieuKiemKe ||--o{ PhanCongKetLuanKiemKe : "MaPhieuKiemKe"
-    CongViec ||--o{ PhanCongKho : "MaCongViec"
-    ChiTietPhieuYeuCauNhapXuat ||--o{ PhanCongKho : "MaChiTietYeuCauKho"
-    ChiTietLo ||--o{ PhanCongKho : "MaChiTietLo"
-    NguoiDung ||--o{ PhanCongKho : "MaNguoiDung"
-    ViTriKho ||--o{ PhanCongKho : "MaViTriKho"
-    PhieuYeuCauNhapXuat ||--o{ PhanCongKho : "MaYeuCauKho"
-    PhieuKiemKe ||--o{ PhanCongKiemKe : "MaKhoKiemKe"
-    NguoiDung ||--o{ PhanCongKiemKe : "MaNguoiDung"
-    DotKiemKe ||--o{ PhanCongLichKiemTra : "MaLichKiemTra"
-    NguoiDung ||--o{ PhanCongLichKiemTra : "MaNguoiDung"
-    LoHang |o--o| PhieuKho : "MaLoTraVe"
-    CongViec |o--o{ PhieuKho : "MaCongViec"
-    Kho ||--o{ PhieuKho : "MaKho"
-    NguoiDung ||--o{ PhieuKho : "MaNguoiGhiSo"
-    PhieuYeuCauNhapXuat |o--o{ PhieuKho : "MaYeuCauKho"
-    DotKiemKe ||--o{ PhieuKiemKe : "MaDotKiemKe"
-    Kho ||--o{ PhieuKiemKe : "MaKho"
-    BanBaoCaoSanXuat |o--o{ PhieuYeuCauNhapXuat : "MaBaoCaoSanXuat"
-    DonMuaHang |o--o{ PhieuYeuCauNhapXuat : "MaDonMuaHang"
-    KeHoachMuaBan |o--o{ PhieuYeuCauNhapXuat : "MaKeHoachKinhDoanh"
-    KeHoachSanXuat |o--o{ PhieuYeuCauNhapXuat : "MaKeHoachSanXuat"
-    Kho ||--o{ PhieuYeuCauNhapXuat : "MaKho"
-    NguoiDung ||--o{ PhieuYeuCauNhapXuat : "MaNguoiTao"
-    Xuong ||--o{ PhieuYeuCauNhapXuat : "MaXuong"
-    NguoiDung |o--o{ PhieuYeuCauNhapXuat : "MaNguoiPhuTrach"
-    BanDeXuatXuLyNgoaiLe ||--o{ TaiKiemChatLuong : "MaDeXuatXuLy"
-    NguoiDung ||--o{ TaiKiemChatLuong : "MaNguoiKiemTra"
-    MatHang ||--o| ThanhPham : "MaMatHang"
-    NguoiDung ||--o{ ThongBao : "MaNguoiDung"
-    DotKiemKe ||--o{ ThucKiemKeHoachMua : "MaDot"
-    ChiTietDonMuaHang ||--o{ ThucKiemKeHoachMua : "MaDongDonMua"
-    ChiTietLo |o--o{ ThucKiemKeHoachMua : "MaLo"
-    ChiTietLo ||--o{ TonKho : "MaChiTietLo"
-    ViTriKho ||--o{ TonKho : "MaViTriKho"
-    LoaiHang |o--o{ ViTriKho : "MaLoaiHangPhuTrach"
-    Kho ||--o{ ViTriKho : "MaKho"
-    NguoiDung ||--o{ YeuCauChongLap : "MaNguoiDung"
+    KeHoachSanXuat "1" <-- "n" BanBaoCaoSanXuat : MaKeHoachSanXuat
+    NguoiDung "1" <-- "n" BanBaoCaoSanXuat : MaNguoiTao
+    Xuong "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaXuong
+    ChiTietPhieuKiemKe "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaChiTietKiemKe
+    ChiTietKetQuaKiemTraQCAC "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaChiTietKiemTraChatLuong
+    NguoiDung "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaNguoiDuyet
+    NguoiDung "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaNguoiTao
+    ChiTietPhieuKiemKe "1" <-- "n" BienDongKho : MaChiTietKiemKe
+    ChiTietPhieuKho "1" <-- "n" BienDongKho : MaChiTietPhieuKho
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" BienDongKho : MaDeXuatXuLy
+    ChiTietLo "1" <-- "n" BienDongKho : MaChiTietLo
+    NguoiDung "1" <-- "n" BienDongKho : MaNguoiTao
+    ViTriKho "1" <-- "n" BienDongKho : MaViTriKho
+    BanBaoCaoSanXuat "1" <-- "n" ChiTietBaoCaoSanXuat : MaBaoCaoSanXuat
+    MatHang "1" <-- "n" ChiTietBaoCaoSanXuat : MaMatHang
+    DonHang "1" <-- "n" ChiTietDonHang : MaDonHang
+    MatHang "1" <-- "n" ChiTietDonHang : MaMatHang
+    NhaCungCap "1" <-- "n" ChiTietDonMuaHang : MaNhaCungCap
+    ChiTietKeHoachMuaBan "1" <-- "n" ChiTietDonMuaHang : MaChiTietKeHoachKinhDoanh
+    DonMuaHang "1" <-- "n" ChiTietDonMuaHang : MaDonMuaHang
+    MatHang "1" <-- "n" ChiTietDonMuaHang : MaMatHang
+    KeHoachMuaBan "1" <-- "n" ChiTietKeHoachMuaBan : MaKeHoachKinhDoanh
+    MatHang "1" <-- "n" ChiTietKeHoachMuaBan : MaMatHang
+    KeHoachSanXuat "1" <-- "n" ChiTietKeHoachSanXuat : MaKeHoachSanXuat
+    MatHang "1" <-- "n" ChiTietKeHoachSanXuat : MaMatHang
+    ChiTietLo "1" <-- "n" ChiTietKetQuaKiemTraQCAC : MaChiTietLo
+    KetQuaKiemTraQCAC "1" <-- "n" ChiTietKetQuaKiemTraQCAC : MaPhieuKiemTraChatLuong
+    LoHang "1" <-- "n" ChiTietLo : MaLoHang
+    PhieuYeuCauNhapXuat "1" <-- "n" ChiTietLo : MaYeuCauNhapThanhPham
+    ChiTietDonMuaHang "1" <-- "n" ChiTietLo : MaChiTietDonMuaHang
+    KeHoachSanXuat "1" <-- "n" ChiTietLo : MaKeHoachSanXuat
+    MatHang "1" <-- "n" ChiTietLo : MaMatHang
+    ChiTietBaoCaoSanXuat "1" <-- "n" ChiTietLoBaoCaoSanXuat : MaChiTietBaoCao
+    BanBaoCaoSanXuat "1" <-- "n" ChiTietLoBaoCaoSanXuat : MaBaoCaoThanhPham
+    ChiTietLo "1" <-- "n" ChiTietLoBaoCaoSanXuat : MaChiTietLo
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" ChiTietLoTraVe : MaDeXuatXuLy
+    ChiTietLo "1" <-- "n" ChiTietLoTraVe : MaChiTietLoGoc
+    LoHang "1" <-- "n" ChiTietLoTraVe : MaLoHang
+    ChiTietLo "1" <-- "n" ChiTietLoTraVe : MaChiTietLoNhan
+    ChiTietPhieuKho "1" <-- "n" ChiTietLoTraVe : MaChiTietPhieuXuat
+    ViTriKho "1" <-- "n" ChiTietLoTraVe : MaViTriNhan
+    ChiTietKetQuaKiemTraQCAC "1" <-- "n" ChiTietLoTraVe : MaChiTietKiemTraChatLuong
+    ChiTietLoTraVe "1" <-- "n" ChiTietPhieuKho : MaChiTietTraVe
+    ChiTietPhieuYeuCauNhapXuat "1" <-- "n" ChiTietPhieuKho : MaChiTietYeuCauKho
+    ChiTietLo "1" <-- "n" ChiTietPhieuKho : MaChiTietLo
+    PhieuKho "1" <-- "n" ChiTietPhieuKho : MaPhieuKho
+    ViTriKho "1" <-- "n" ChiTietPhieuKho : MaViTriKho
+    PhanCongKho "1" <-- "n" ChiTietPhieuKho : MaPhanCongKho
+    PhieuKiemKe "1" <-- "n" ChiTietPhieuKiemKe : MaKhoKiemKe
+    ChiTietLo "1" <-- "n" ChiTietPhieuKiemKe : MaChiTietLo
+    NguoiDung "1" <-- "n" ChiTietPhieuKiemKe : MaNguoiDem
+    ViTriKho "1" <-- "n" ChiTietPhieuKiemKe : MaViTriKho
+    MatHang "1" <-- "n" ChiTietPhieuYeuCauNhapXuat : MaMatHang
+    PhieuYeuCauNhapXuat "1" <-- "n" ChiTietPhieuYeuCauNhapXuat : MaYeuCauKho
+    KetQuaKiemTraQCAC "1" <-- "n" ChungTuBuQC : MaKetQuaKiemTra
+    NguoiDung "1" <-- "n" ChungTuBuQC : MaNguoiTao
+    DonMuaHang "1" <-- "n" CongViec : MaDonMuaHang
+    DotKiemKe "1" <-- "n" CongViec : MaDotKiemKe
+    NguoiDung "1" <-- "n" CongViec : MaNguoiTao
+    NguoiDung "1" <-- "n" CongViec : MaNguoiPhuTrach
+    PhieuYeuCauNhapXuat "1" <-- "n" CongViec : MaYeuCauKho
+    KhachHang "1" <-- "n" DonHang : MaKhachHang
+    NguoiDung "1" <-- "n" DonHang : MaNguoiDuyet
+    NguoiDung "1" <-- "n" DonHang : MaNguoiTiepNhan
+    BanBaoCaoSanXuat "1" <-- "n" DonMuaHang : MaBaoCaoSanXuat
+    KeHoachMuaBan "1" <-- "n" DonMuaHang : MaKeHoachKinhDoanh
+    NguoiDung "1" <-- "n" DonMuaHang : MaNguoiTao
+    NhaCungCap "1" <-- "n" DonMuaHang : MaNhaCungCap
+    KeHoachMuaBan "1" <-- "n" DotKiemKe : MaKeHoachMuaQC
+    KeHoachSanXuat "1" <-- "n" DotKiemKe : MaKeHoachSanXuatQC
+    NguoiDung "1" <-- "n" DotKiemKe : MaNguoiTao
+    BanBaoCaoSanXuat "1" <-- "n" KeHoachMuaBan : MaBaoCaoSanXuat
+    BanBaoCaoSanXuat "1" <-- "n" KeHoachMuaBan : MaBaoCaoThanhPham
+    DotKiemKe "1" <-- "n" KeHoachMuaBan : MaBienBanBu
+    DonHang "1" <-- "n" KeHoachMuaBan : MaDonHang
+    KhachHang "1" <-- "n" KeHoachMuaBan : MaKhachHang
+    NguoiDung "1" <-- "n" KeHoachMuaBan : MaNguoiDuyet
+    NguoiDung "1" <-- "n" KeHoachMuaBan : MaNguoiTao
+    NhaCungCap "1" <-- "n" KeHoachMuaBan : MaNhaCungCap
+    PhieuYeuCauNhapXuat "1" <-- "n" KeHoachMuaBan : MaYeuCauNguon
+    KeHoachSanXuat "1" <-- "n" KeHoachMuaBan : MaKeHoachSanXuat
+    DotKiemKe "1" <-- "n" KeHoachSanXuat : MaBienBanBu
+    DonHang "1" <-- "n" KeHoachSanXuat : MaDonHang
+    NguoiDung "1" <-- "n" KeHoachSanXuat : MaNguoiTao
+    Xuong "1" <-- "n" KeHoachSanXuat : MaXuong
+    DotKiemKe "1" <-- "n" KetQuaKiemTraQCAC : MaLichKiemTra
+    NguoiDung "1" <-- "n" KetQuaKiemTraQCAC : MaNguoiKiemTra
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" KetQuaXuLyNgoaiLe : MaDeXuatXuLy
+    NguoiDung "1" <-- "n" KetQuaXuLyNgoaiLe : MaNguoiDuyet
+    NguoiDung "1" <-- "n" KhachHang : MaNguoiDung
+    Xuong "1" <-- "n" Kho : MaXuong
+    KeHoachSanXuat "1" <-- "n" LoHang : MaKeHoachNhapThanhPham
+    Kho "1" <-- "n" LoHang : MaKhoNhanTra
+    NguoiDung "1" <-- "n" LoHang : MaNguoiLapTra
+    NguoiDung "1" <-- "n" LoHang : MaNguoiNhanTra
+    DotKiemKe "1" <-- "n" LoLichKiemTra : MaLichKiemTra
+    ChiTietLo "1" <-- "n" LoLichKiemTra : MaChiTietLo
+    DonViTinh "1" <-- "n" MatHang : MaDonViTinh
+    LoaiHang "1" <-- "n" MatHang : MaLoaiHang
+    NguoiDung "1" <-- "n" NguoiDungVaiTro : MaNguoiDung
+    VaiTro "1" <-- "n" NguoiDungVaiTro : MaVaiTro
+    NguoiDung "1" <-- "n" NguoiDungXuong : MaNguoiDung
+    Xuong "1" <-- "n" NguoiDungXuong : MaXuong
+    MatHang "1" <-- "n" NguyenVatLieu : MaMatHang
+    BoPhan "1" <-- "n" NhanVien : MaBoPhan
+    NguoiDung "1" <-- "n" NhanVien : MaNguoiDung
+    NguoiDung "1" <-- "n" NhatKyHeThong : MaNguoiThucHien
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" PhanBoXuLy : MaDeXuatXuLy
+    ViTriKho "1" <-- "n" PhanBoXuLy : MaViTriKho
+    CongViec "1" <-- "n" PhanCongCongViec : MaCongViec
+    NguoiDung "1" <-- "n" PhanCongCongViec : MaNguoiDung
+    NguoiDung "1" <-- "n" PhanCongKetLuanKiemKe : MaNguoiDung
+    PhieuKiemKe "1" <-- "n" PhanCongKetLuanKiemKe : MaPhieuKiemKe
+    CongViec "1" <-- "n" PhanCongKho : MaCongViec
+    ChiTietPhieuYeuCauNhapXuat "1" <-- "n" PhanCongKho : MaChiTietYeuCauKho
+    ChiTietLo "1" <-- "n" PhanCongKho : MaChiTietLo
+    NguoiDung "1" <-- "n" PhanCongKho : MaNguoiDung
+    ViTriKho "1" <-- "n" PhanCongKho : MaViTriKho
+    PhieuYeuCauNhapXuat "1" <-- "n" PhanCongKho : MaYeuCauKho
+    PhieuKiemKe "1" <-- "n" PhanCongKiemKe : MaKhoKiemKe
+    NguoiDung "1" <-- "n" PhanCongKiemKe : MaNguoiDung
+    DotKiemKe "1" <-- "n" PhanCongLichKiemTra : MaLichKiemTra
+    NguoiDung "1" <-- "n" PhanCongLichKiemTra : MaNguoiDung
+    LoHang "1" <-- "n" PhieuKho : MaLoTraVe
+    CongViec "1" <-- "n" PhieuKho : MaCongViec
+    Kho "1" <-- "n" PhieuKho : MaKho
+    NguoiDung "1" <-- "n" PhieuKho : MaNguoiGhiSo
+    PhieuYeuCauNhapXuat "1" <-- "n" PhieuKho : MaYeuCauKho
+    DotKiemKe "1" <-- "n" PhieuKiemKe : MaDotKiemKe
+    Kho "1" <-- "n" PhieuKiemKe : MaKho
+    BanBaoCaoSanXuat "1" <-- "n" PhieuYeuCauNhapXuat : MaBaoCaoSanXuat
+    DonMuaHang "1" <-- "n" PhieuYeuCauNhapXuat : MaDonMuaHang
+    KeHoachMuaBan "1" <-- "n" PhieuYeuCauNhapXuat : MaKeHoachKinhDoanh
+    KeHoachSanXuat "1" <-- "n" PhieuYeuCauNhapXuat : MaKeHoachSanXuat
+    Kho "1" <-- "n" PhieuYeuCauNhapXuat : MaKho
+    NguoiDung "1" <-- "n" PhieuYeuCauNhapXuat : MaNguoiTao
+    Xuong "1" <-- "n" PhieuYeuCauNhapXuat : MaXuong
+    NguoiDung "1" <-- "n" PhieuYeuCauNhapXuat : MaNguoiPhuTrach
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" TaiKiemChatLuong : MaDeXuatXuLy
+    NguoiDung "1" <-- "n" TaiKiemChatLuong : MaNguoiKiemTra
+    MatHang "1" <-- "n" ThanhPham : MaMatHang
+    NguoiDung "1" <-- "n" ThongBao : MaNguoiDung
+    DotKiemKe "1" <-- "n" ThucKiemKeHoachMua : MaDot
+    ChiTietDonMuaHang "1" <-- "n" ThucKiemKeHoachMua : MaDongDonMua
+    ChiTietLo "1" <-- "n" ThucKiemKeHoachMua : MaLo
+    ChiTietLo "1" <-- "n" TonKho : MaChiTietLo
+    ViTriKho "1" <-- "n" TonKho : MaViTriKho
+    LoaiHang "1" <-- "n" ViTriKho : MaLoaiHangPhuTrach
+    Kho "1" <-- "n" ViTriKho : MaKho
+    NguoiDung "1" <-- "n" YeuCauChongLap : MaNguoiDung
 ```
 
 ## 2. Người dùng, phân quyền và hệ thống
 
-Bảng trong nhóm: `NguoiDung`, `VaiTro`, `NguoiDungVaiTro`, `NhanVien`, `BoPhan`, `KhachHang`, `NguoiDungXuong`, `Xuong`, `ThongBao`, `NhatKyHeThong`, `YeuCauChongLap`, `PhienDangNhap`, `LanThuDangNhap`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    NguoiDung {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(80) TenDangNhap UK "Tên đăng nhập, không trùng"
-        varchar(255) MatKhauBam "Mật khẩu đã băm (scrypt, dạng muối:kết quả)"
-        varchar(150) HoTen "Họ tên"
-        varchar(254) ThuDienTu UK "Thư điện tử"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        int SoLanDangNhapSai "Số lần đăng nhập sai liên tiếp"
-        datetime(6) KhoaDen "Khóa tài khoản đến thời điểm"
-        int PhienBanPhien "Phiên bản phiên đăng nhập (đổi khi cần hủy các phiên cũ)"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        tinyint(1) DaXoa "Đã xóa mềm (1) hay chưa (0)"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class NguoiDung {
+        MaBanGhi PK
+        TenDangNhap
+        MatKhauBam
+        HoTen
+        ThuDienTu
+        TrangThai
+        SoLanDangNhapSai
+        KhoaDen
+        PhienBanPhien
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        DaXoa
     }
-    VaiTro {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(100) Ten "Tên"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class VaiTro {
+        MaBanGhi PK
+        Ma
+        Ten
+        NgayTao
+        NgayCapNhat
     }
-    NguoiDungVaiTro {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        bigint_unsigned MaVaiTro FK "-> VaiTro"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class NguoiDungVaiTro {
+        MaBanGhi PK
+        MaNguoiDung FK
+        MaVaiTro FK
+        NgayTao
+        NgayCapNhat
     }
-    NhanVien {
-        bigint_unsigned MaNguoiDung PK, FK "-> NguoiDung"
-        varchar(40) MaNhanVien UK "Mã nhân viên"
-        bigint_unsigned MaBoPhan FK "-> BoPhan"
-        varchar(150) ChucVu "Chức vụ"
+    class NhanVien {
+        MaNguoiDung PK/FK
+        MaNhanVien
+        MaBoPhan FK
+        ChucVu
     }
-    BoPhan {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        text MoTa "Mô tả"
+    class BoPhan {
+        MaBanGhi PK
+        Ma
+        Ten
+        MoTa
     }
-    KhachHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaNguoiDung FK, UK "-> NguoiDung"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(150) TenNguoiNhan "Tên người nhận"
-        varchar(20) SoDienTho "Số điện thoại"
-        varchar(500) DiaChi "Địa chỉ"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class KhachHang {
+        MaBanGhi PK
+        MaNguoiDung FK
+        Ma
+        Ten
+        TenNguoiNhan
+        SoDienTho
+        DiaChi
+        NgayTao
+        NgayCapNhat
     }
-    NguoiDungXuong {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class NguoiDungXuong {
+        MaBanGhi PK
+        MaXuong FK
+        MaNguoiDung FK
+        NgayTao
+        NgayCapNhat
     }
-    Xuong {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(500) DiaChi "Địa chỉ"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class Xuong {
+        MaBanGhi PK
+        Ma
+        Ten
+        DiaChi
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
     }
-    ThongBao {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        varchar(200) TieuDeThongBao "Tiêu đề thông báo"
-        text NoiDung "Nội dung"
-        varchar(50) LoaiTaiNguyen "Loại đối tượng liên quan"
-        bigint_unsigned MaTaiNguyen "Mã đối tượng liên quan"
-        datetime(6) NgayDoc "Thời điểm đã đọc"
-        varchar(150) KhoaThongBao "Khóa chống tạo trùng thông báo"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class ThongBao {
+        MaBanGhi PK
+        MaNguoiDung FK
+        TieuDeThongBao
+        NoiDung
+        LoaiTaiNguyen
+        MaTaiNguyen
+        NgayDoc
+        KhoaThongBao
+        NgayTao
+        NgayCapNhat
     }
-    NhatKyHeThong {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaNguoiThucHien FK "-> NguoiDung"
-        varchar(50) LoaiTaiNguyen "Loại đối tượng liên quan"
-        bigint_unsigned MaTaiNguyen "Mã đối tượng liên quan"
-        varchar(50) HanhDong "Hành động / thao tác"
-        json DuLieuTruoc "Dữ liệu trước khi thay đổi (JSON)"
-        json DuLieuSau "Dữ liệu sau khi thay đổi (JSON)"
-        varchar(50) MaYeuCau "Mã yêu cầu HTTP sinh ra thao tác"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class NhatKyHeThong {
+        MaBanGhi PK
+        MaNguoiThucHien FK
+        LoaiTaiNguyen
+        MaTaiNguyen
+        HanhDong
+        DuLieuTruoc
+        DuLieuSau
+        MaYeuCau
+        NgayTao
+        NgayCapNhat
     }
-    YeuCauChongLap {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        varchar(100) ThaoTac "Thao tác được gọi"
-        varchar(100) KhoaChongLap "Khóa chống gửi trùng"
-        char(64) MaBamYeuCau "Mã băm nội dung yêu cầu"
-        smallint MaPhanHoi "Mã trạng thái HTTP phản hồi"
-        json NoiDungPhanHoi "Nội dung phản hồi đã lưu"
-        datetime(6) HetHanLuc "Thời điểm hết hạn"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class YeuCauChongLap {
+        MaBanGhi PK
+        MaNguoiDung FK
+        ThaoTac
+        KhoaChongLap
+        MaBamYeuCau
+        MaPhanHoi
+        NoiDungPhanHoi
+        HetHanLuc
+        NgayTao
+        NgayCapNhat
     }
-    PhienDangNhap {
-        varchar(128) MaPhien PK "Mã phiên (khóa chính)"
-        bigint_unsigned HetHanLuc "Thời điểm hết hạn"
-        json DuLieu "Dữ liệu phiên (JSON)"
+    class PhienDangNhap {
+        MaPhien PK
+        HetHanLuc
+        DuLieu
     }
-    LanThuDangNhap {
-        char(64) KhoaLanThu PK "Khóa đếm lần thử (theo tài khoản / địa chỉ IP)"
-        bigint_unsigned BatDauCuaSo "Thời điểm bắt đầu khung đếm"
-        int_unsigned SoLan "Số lần thử"
+    class LanThuDangNhap {
+        KhoaLanThu PK
+        BatDauCuaSo
+        SoLan
     }
-    NguoiDung ||--o{ NguoiDungVaiTro : "MaNguoiDung"
-    VaiTro ||--o{ NguoiDungVaiTro : "MaVaiTro"
-    BoPhan |o--o{ NhanVien : "MaBoPhan"
-    NguoiDung ||--o| NhanVien : "MaNguoiDung"
-    NguoiDung ||--o| KhachHang : "MaNguoiDung"
-    NguoiDung ||--o{ NguoiDungXuong : "MaNguoiDung"
-    Xuong ||--o{ NguoiDungXuong : "MaXuong"
-    NguoiDung ||--o{ ThongBao : "MaNguoiDung"
-    NguoiDung |o--o{ NhatKyHeThong : "MaNguoiThucHien"
-    NguoiDung ||--o{ YeuCauChongLap : "MaNguoiDung"
+    NguoiDung "1" <-- "n" NguoiDungVaiTro : MaNguoiDung
+    VaiTro "1" <-- "n" NguoiDungVaiTro : MaVaiTro
+    BoPhan "1" <-- "n" NhanVien : MaBoPhan
+    NguoiDung "1" <-- "n" NhanVien : MaNguoiDung
+    NguoiDung "1" <-- "n" KhachHang : MaNguoiDung
+    NguoiDung "1" <-- "n" NguoiDungXuong : MaNguoiDung
+    Xuong "1" <-- "n" NguoiDungXuong : MaXuong
+    NguoiDung "1" <-- "n" ThongBao : MaNguoiDung
+    NguoiDung "1" <-- "n" NhatKyHeThong : MaNguoiThucHien
+    NguoiDung "1" <-- "n" YeuCauChongLap : MaNguoiDung
 ```
 
 ## 3. Danh mục hàng hóa, kho và lô hàng
 
-Bảng trong nhóm: `LoaiHang`, `MatHang`, `DonViTinh`, `NguyenVatLieu`, `ThanhPham`, `NhaCungCap`, `Xuong`, `Kho`, `ViTriKho`, `ChiTietLo`, `LoHang`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    LoaiHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten UK "Tên"
-        text MoTa "Mô tả"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(255) DuongDanAnh "Đường dẫn ảnh"
-        varchar(20) LoaiDanhMuc "Loại danh mục (nguyên vật liệu / thành phẩm)"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class LoaiHang {
+        MaBanGhi PK
+        Ma
+        Ten
+        MoTa
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        DuongDanAnh
+        LoaiDanhMuc
+        PhienBan
     }
-    MatHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaLoaiHang FK "-> LoaiHang"
-        bigint_unsigned MaDonViTinh FK "-> DonViTinh"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(20) Loai "Loại"
-        text MoTa "Mô tả"
-        decimal(19,4) DonGiaThamKhao "Đơn giá tham khảo"
-        tinyint(1) LaHangMau "Là hàng mẫu hiển thị cho khách (1/0)"
-        varchar(500) DuongDanAnh "Đường dẫn ảnh"
-        tinyint(1) DaCongBo "Đã công bố cho khách đặt (1/0)"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class MatHang {
+        MaBanGhi PK
+        MaLoaiHang FK
+        MaDonViTinh FK
+        Ma
+        Ten
+        Loai
+        MoTa
+        DonGiaThamKhao
+        LaHangMau
+        DuongDanAnh
+        DaCongBo
+        ConHoatDong
+        PhienBan
+        NgayTao
+        NgayCapNhat
     }
-    DonViTinh {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(20) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(80) Ten "Tên"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class DonViTinh {
+        MaBanGhi PK
+        Ma
+        Ten
+        NgayTao
+        NgayCapNhat
     }
-    NguyenVatLieu {
-        bigint_unsigned MaMatHang PK, FK "-> MatHang"
-        varchar(1000) TieuChuanNhap "Tiêu chuẩn nhập kho"
-        json BangGiaNCC "Bảng giá theo nhà cung cấp (JSON)"
+    class NguyenVatLieu {
+        MaMatHang PK/FK
+        TieuChuanNhap
+        BangGiaNCC
     }
-    ThanhPham {
-        bigint_unsigned MaMatHang PK, FK "-> MatHang"
-        int_unsigned HanSuDungMacDinhNgay "Hạn sử dụng mặc định (ngày)"
+    class ThanhPham {
+        MaMatHang PK/FK
+        HanSuDungMacDinhNgay
     }
-    NhaCungCap {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(20) SoDienTho "Số điện thoại"
-        varchar(254) ThuDienTu "Thư điện tử"
-        varchar(500) DiaChi "Địa chỉ"
-        varchar(30) MaSoThue "Mã số thuế"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class NhaCungCap {
+        MaBanGhi PK
+        Ma
+        Ten
+        SoDienTho
+        ThuDienTu
+        DiaChi
+        MaSoThue
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
     }
-    Xuong {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(500) DiaChi "Địa chỉ"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class Xuong {
+        MaBanGhi PK
+        Ma
+        Ten
+        DiaChi
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
     }
-    Kho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(500) DiaChi "Địa chỉ"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        varchar(24) LoaiKho "Loại kho (nguyên vật liệu, thành phẩm, cách ly...)"
+    class Kho {
+        MaBanGhi PK
+        Ma
+        Ten
+        DiaChi
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        MaXuong FK
+        LoaiKho
     }
-    ViTriKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKho FK "-> Kho"
-        varchar(40) Ma "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(120) TenKhu "Tên khu trong kho"
-        bigint_unsigned MaLoaiHangPhuTrach FK "-> LoaiHang"
-        int DoSau "Độ sâu ô (số tầng / hàng xếp)"
+    class ViTriKho {
+        MaBanGhi PK
+        MaKho FK
+        Ma
+        Ten
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        TenKhu
+        MaLoaiHangPhuTrach FK
+        DoSau
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        bigint_unsigned MaChiTietDonMuaHang FK "-> ChiTietDonMuaHang"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        decimal(18,3) SoLuongNhan "Số lượng nhận vào lô"
-        varchar(20) TrangThaiKiemTra "Trạng thái kiểm tra chất lượng của lô"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaYeuCauNhapThanhPham FK "-> PhieuYeuCauNhapXuat"
+    class ChiTietLo {
+        MaBanGhi PK
+        Ma
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        NgaySanXuat
+        HanSuDung
+        SoLuongNhan
+        TrangThaiKiemTra
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    LoHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(24) LoaiLo "Loại lô (nhập / trả về)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        text GhiChu "Ghi chú"
-        varchar(20) HuongTra "Hướng trả (khách trả / trả nhà cung cấp)"
-        varchar(20) TrangThaiTra "Trạng thái xử lý trả hàng"
-        int PhienBanTra "Phiên bản bản ghi trả hàng"
-        bigint_unsigned MaNguoiNhanTra FK "-> NguoiDung"
-        bigint_unsigned MaKhoNhanTra FK "-> Kho"
-        bigint_unsigned MaNguoiLapTra FK "-> NguoiDung"
-        bigint_unsigned MaKeHoachNhapThanhPham FK, UK "-> KeHoachSanXuat"
+    class LoHang {
+        MaBanGhi PK
+        Ma
+        LoaiLo
+        NgayTao
+        GhiChu
+        HuongTra
+        TrangThaiTra
+        PhienBanTra
+        MaNguoiNhanTra FK
+        MaKhoNhanTra FK
+        MaNguoiLapTra FK
+        MaKeHoachNhapThanhPham FK
     }
-    DonViTinh ||--o{ MatHang : "MaDonViTinh"
-    LoaiHang ||--o{ MatHang : "MaLoaiHang"
-    MatHang ||--o| NguyenVatLieu : "MaMatHang"
-    MatHang ||--o| ThanhPham : "MaMatHang"
-    Xuong |o--o{ Kho : "MaXuong"
-    LoaiHang |o--o{ ViTriKho : "MaLoaiHangPhuTrach"
-    Kho ||--o{ ViTriKho : "MaKho"
-    LoHang |o--o{ ChiTietLo : "MaLoHang"
-    MatHang ||--o{ ChiTietLo : "MaMatHang"
-    Kho |o--o{ LoHang : "MaKhoNhanTra"
+    DonViTinh "1" <-- "n" MatHang : MaDonViTinh
+    LoaiHang "1" <-- "n" MatHang : MaLoaiHang
+    MatHang "1" <-- "n" NguyenVatLieu : MaMatHang
+    MatHang "1" <-- "n" ThanhPham : MaMatHang
+    Xuong "1" <-- "n" Kho : MaXuong
+    LoaiHang "1" <-- "n" ViTriKho : MaLoaiHangPhuTrach
+    Kho "1" <-- "n" ViTriKho : MaKho
+    LoHang "1" <-- "n" ChiTietLo : MaLoHang
+    MatHang "1" <-- "n" ChiTietLo : MaMatHang
+    Kho "1" <-- "n" LoHang : MaKhoNhanTra
 ```
 
 ## 4. Đơn hàng của khách và kế hoạch
 
-Bảng trong nhóm: `KhachHang`, `DonHang`, `ChiTietDonHang`, `KeHoachMuaBan`, `ChiTietKeHoachMuaBan`, `KeHoachSanXuat`, `ChiTietKeHoachSanXuat`, `MatHang`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    KhachHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaNguoiDung FK, UK "-> NguoiDung"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(150) TenNguoiNhan "Tên người nhận"
-        varchar(20) SoDienTho "Số điện thoại"
-        varchar(500) DiaChi "Địa chỉ"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class KhachHang {
+        MaBanGhi PK
+        MaNguoiDung FK
+        Ma
+        Ten
+        TenNguoiNhan
+        SoDienTho
+        DiaChi
+        NgayTao
+        NgayCapNhat
     }
-    DonHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaKhachHang FK "-> KhachHang"
-        varchar(150) TenNguoiNhan "Tên người nhận"
-        varchar(20) SoDienThoaiNguoiNhan "Số điện thoại người nhận"
-        varchar(500) DiaChiGiaoHang "Địa chỉ giao hàng đầy đủ"
-        int MaTinhThanhGiao "Mã tỉnh/thành giao hàng"
-        int MaPhuongXaGiao "Mã phường/xã giao hàng"
-        varchar(300) SoNhaTenDuongGiao "Số nhà, tên đường giao hàng"
-        date NgayGiaoChamNhat "Hạn giao hàng (chậm nhất)"
-        text GhiChu "Ghi chú"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        bigint_unsigned MaNguoiTiepNhan FK "-> NguoiDung"
-        datetime(6) NgayTiepNhan "Thời điểm tiếp nhận đơn"
-        bigint_unsigned MaNguoiDuyet FK "-> NguoiDung"
-        datetime(6) NgayDuyet "Thời điểm duyệt"
-        text LyDoTuChoi "Lý do từ chối"
-        decimal(19,4) TongTienBaoGia "Tổng tiền báo giá của đơn"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class DonHang {
+        MaBanGhi PK
+        Ma
+        MaKhachHang FK
+        TenNguoiNhan
+        SoDienThoaiNguoiNhan
+        DiaChiGiaoHang
+        MaTinhThanhGiao
+        MaPhuongXaGiao
+        SoNhaTenDuongGiao
+        NgayGiaoChamNhat
+        GhiChu
+        TrangThai
+        MaNguoiTiepNhan FK
+        NgayTiepNhan
+        MaNguoiDuyet FK
+        NgayDuyet
+        LyDoTuChoi
+        TongTienBaoGia
+        PhienBan
+        NgayTao
+        NgayCapNhat
     }
-    ChiTietDonHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaDonHang FK "-> DonHang"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(19,4) DonGia "Đơn giá"
-        text GhiChu "Ghi chú"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class ChiTietDonHang {
+        MaBanGhi PK
+        MaDonHang FK
+        MaMatHang FK
+        SoLuong
+        DonGia
+        GhiChu
+        NgayTao
+        NgayCapNhat
     }
-    KeHoachMuaBan {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(10) Kieu "Kiểu / loại chứng từ"
-        bigint_unsigned MaNhaCungCap FK "-> NhaCungCap"
-        bigint_unsigned MaKhachHang FK "-> KhachHang"
-        bigint_unsigned MaDonHang FK "-> DonHang"
-        date NgayDuKien "Ngày dự kiến"
-        text GhiChu "Ghi chú"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        bigint_unsigned MaNguoiDuyet FK "-> NguoiDung"
-        datetime(6) NgayDuyet "Thời điểm duyệt"
-        text LyDoTuChoi "Lý do từ chối"
-        decimal(19,4) TongTien "Tổng tiền"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaYeuCauNguon FK "-> PhieuYeuCauNhapXuat"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        bigint_unsigned MaBaoCaoSanXuat FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaBaoCaoThanhPham FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaBienBanBu FK "-> DotKiemKe"
+    class KeHoachMuaBan {
+        MaBanGhi PK
+        Ma
+        Kieu
+        MaNhaCungCap FK
+        MaKhachHang FK
+        MaDonHang FK
+        NgayDuKien
+        GhiChu
+        TrangThai
+        MaNguoiTao FK
+        MaNguoiDuyet FK
+        NgayDuyet
+        LyDoTuChoi
+        TongTien
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaYeuCauNguon FK
+        MaKeHoachSanXuat FK
+        MaBaoCaoSanXuat FK
+        MaBaoCaoThanhPham FK
+        MaBienBanBu FK
     }
-    ChiTietKeHoachMuaBan {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKeHoachKinhDoanh FK "-> KeHoachMuaBan"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(19,4) DonGia "Đơn giá"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        json BangGiaUocLuong "Bảng giá ước lượng tại lúc lập (JSON)"
+    class ChiTietKeHoachMuaBan {
+        MaBanGhi PK
+        MaKeHoachKinhDoanh FK
+        MaMatHang FK
+        SoLuong
+        DonGia
+        NgayTao
+        NgayCapNhat
+        BangGiaUocLuong
     }
-    KeHoachSanXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaDonHang FK "-> DonHang"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayBatDau "Ngày bắt đầu"
-        date NgayKetThuc "Ngày kết thúc"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        text GhiChu "Ghi chú"
-        bigint_unsigned MaBienBanBu FK "-> DotKiemKe"
+    class KeHoachSanXuat {
+        MaBanGhi PK
+        Ma
+        MaDonHang FK
+        MaXuong FK
+        MaNguoiTao FK
+        NgayBatDau
+        NgayKetThuc
+        TrangThai
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        GhiChu
+        MaBienBanBu FK
     }
-    ChiTietKeHoachSanXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuong "Số lượng"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(24) LoaiChiTiet "Loại dòng chi tiết"
-        decimal(18,3) SoLuongCan "Số lượng cần"
-        decimal(18,3) SoLuongConThieu "Số lượng còn thiếu"
-        bigint_unsigned MaNguyenLieuCu UK
-        decimal(18,3) SoLuongGoc "Số lượng gốc theo công thức"
-        decimal(5,2) TyLeDuPhong "Tỷ lệ dự phòng hao hụt"
+    class ChiTietKeHoachSanXuat {
+        MaBanGhi PK
+        MaKeHoachSanXuat FK
+        MaMatHang FK
+        SoLuong
+        NgayTao
+        NgayCapNhat
+        LoaiChiTiet
+        SoLuongCan
+        SoLuongConThieu
+        MaNguyenLieuCu
+        SoLuongGoc
+        TyLeDuPhong
     }
-    MatHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaLoaiHang FK "-> LoaiHang"
-        bigint_unsigned MaDonViTinh FK "-> DonViTinh"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(20) Loai "Loại"
-        text MoTa "Mô tả"
-        decimal(19,4) DonGiaThamKhao "Đơn giá tham khảo"
-        tinyint(1) LaHangMau "Là hàng mẫu hiển thị cho khách (1/0)"
-        varchar(500) DuongDanAnh "Đường dẫn ảnh"
-        tinyint(1) DaCongBo "Đã công bố cho khách đặt (1/0)"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class MatHang {
+        MaBanGhi PK
+        MaLoaiHang FK
+        MaDonViTinh FK
+        Ma
+        Ten
+        Loai
+        MoTa
+        DonGiaThamKhao
+        LaHangMau
+        DuongDanAnh
+        DaCongBo
+        ConHoatDong
+        PhienBan
+        NgayTao
+        NgayCapNhat
     }
-    KhachHang ||--o{ DonHang : "MaKhachHang"
-    DonHang ||--o{ ChiTietDonHang : "MaDonHang"
-    MatHang ||--o{ ChiTietDonHang : "MaMatHang"
-    DonHang |o--o{ KeHoachMuaBan : "MaDonHang"
-    KhachHang |o--o{ KeHoachMuaBan : "MaKhachHang"
-    KeHoachSanXuat |o--o{ KeHoachMuaBan : "MaKeHoachSanXuat"
-    KeHoachMuaBan ||--o{ ChiTietKeHoachMuaBan : "MaKeHoachKinhDoanh"
-    MatHang ||--o{ ChiTietKeHoachMuaBan : "MaMatHang"
-    DonHang ||--o{ KeHoachSanXuat : "MaDonHang"
-    KeHoachSanXuat ||--o{ ChiTietKeHoachSanXuat : "MaKeHoachSanXuat"
-    MatHang ||--o{ ChiTietKeHoachSanXuat : "MaMatHang"
+    KhachHang "1" <-- "n" DonHang : MaKhachHang
+    DonHang "1" <-- "n" ChiTietDonHang : MaDonHang
+    MatHang "1" <-- "n" ChiTietDonHang : MaMatHang
+    DonHang "1" <-- "n" KeHoachMuaBan : MaDonHang
+    KhachHang "1" <-- "n" KeHoachMuaBan : MaKhachHang
+    KeHoachSanXuat "1" <-- "n" KeHoachMuaBan : MaKeHoachSanXuat
+    KeHoachMuaBan "1" <-- "n" ChiTietKeHoachMuaBan : MaKeHoachKinhDoanh
+    MatHang "1" <-- "n" ChiTietKeHoachMuaBan : MaMatHang
+    DonHang "1" <-- "n" KeHoachSanXuat : MaDonHang
+    KeHoachSanXuat "1" <-- "n" ChiTietKeHoachSanXuat : MaKeHoachSanXuat
+    MatHang "1" <-- "n" ChiTietKeHoachSanXuat : MaMatHang
 ```
 
 ## 5. Mua hàng và báo cáo sản xuất
 
-Bảng trong nhóm: `KeHoachMuaBan`, `ChiTietKeHoachMuaBan`, `DonMuaHang`, `ChiTietDonMuaHang`, `NhaCungCap`, `KeHoachSanXuat`, `BanBaoCaoSanXuat`, `ChiTietBaoCaoSanXuat`, `ChiTietLoBaoCaoSanXuat`, `ChiTietLo`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    KeHoachMuaBan {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(10) Kieu "Kiểu / loại chứng từ"
-        bigint_unsigned MaNhaCungCap FK "-> NhaCungCap"
-        bigint_unsigned MaKhachHang FK "-> KhachHang"
-        bigint_unsigned MaDonHang FK "-> DonHang"
-        date NgayDuKien "Ngày dự kiến"
-        text GhiChu "Ghi chú"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        bigint_unsigned MaNguoiDuyet FK "-> NguoiDung"
-        datetime(6) NgayDuyet "Thời điểm duyệt"
-        text LyDoTuChoi "Lý do từ chối"
-        decimal(19,4) TongTien "Tổng tiền"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaYeuCauNguon FK "-> PhieuYeuCauNhapXuat"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        bigint_unsigned MaBaoCaoSanXuat FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaBaoCaoThanhPham FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaBienBanBu FK "-> DotKiemKe"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class KeHoachMuaBan {
+        MaBanGhi PK
+        Ma
+        Kieu
+        MaNhaCungCap FK
+        MaKhachHang FK
+        MaDonHang FK
+        NgayDuKien
+        GhiChu
+        TrangThai
+        MaNguoiTao FK
+        MaNguoiDuyet FK
+        NgayDuyet
+        LyDoTuChoi
+        TongTien
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaYeuCauNguon FK
+        MaKeHoachSanXuat FK
+        MaBaoCaoSanXuat FK
+        MaBaoCaoThanhPham FK
+        MaBienBanBu FK
     }
-    ChiTietKeHoachMuaBan {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKeHoachKinhDoanh FK "-> KeHoachMuaBan"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(19,4) DonGia "Đơn giá"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        json BangGiaUocLuong "Bảng giá ước lượng tại lúc lập (JSON)"
+    class ChiTietKeHoachMuaBan {
+        MaBanGhi PK
+        MaKeHoachKinhDoanh FK
+        MaMatHang FK
+        SoLuong
+        DonGia
+        NgayTao
+        NgayCapNhat
+        BangGiaUocLuong
     }
-    DonMuaHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaKeHoachKinhDoanh FK, UK "-> KeHoachMuaBan"
-        bigint_unsigned MaNhaCungCap FK "-> NhaCungCap"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayGiaoDuKien "Ngày giao dự kiến"
-        text DieuKhoanGiaoHang "Điều khoản giao hàng"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        decimal(19,4) TongTien "Tổng tiền"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaBaoCaoSanXuat FK "-> BanBaoCaoSanXuat"
-        varchar(20) LoaiNguonDonMua "Nguồn lập đơn mua (theo kế hoạch / theo báo cáo)"
+    class DonMuaHang {
+        MaBanGhi PK
+        Ma
+        MaKeHoachKinhDoanh FK
+        MaNhaCungCap FK
+        MaNguoiTao FK
+        NgayGiaoDuKien
+        DieuKhoanGiaoHang
+        TrangThai
+        TongTien
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaBaoCaoSanXuat FK
+        LoaiNguonDonMua
     }
-    ChiTietDonMuaHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaDonMuaHang FK "-> DonMuaHang"
-        bigint_unsigned MaChiTietKeHoachKinhDoanh FK "-> ChiTietKeHoachMuaBan"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(19,4) DonGia "Đơn giá"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaNhaCungCap FK "-> NhaCungCap"
-        int SoNgayHanDung "Số ngày hạn dùng"
+    class ChiTietDonMuaHang {
+        MaBanGhi PK
+        MaDonMuaHang FK
+        MaChiTietKeHoachKinhDoanh FK
+        MaMatHang FK
+        SoLuong
+        DonGia
+        NgayTao
+        NgayCapNhat
+        MaNhaCungCap FK
+        SoNgayHanDung
     }
-    NhaCungCap {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(20) SoDienTho "Số điện thoại"
-        varchar(254) ThuDienTu "Thư điện tử"
-        varchar(500) DiaChi "Địa chỉ"
-        varchar(30) MaSoThue "Mã số thuế"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class NhaCungCap {
+        MaBanGhi PK
+        Ma
+        Ten
+        SoDienTho
+        ThuDienTu
+        DiaChi
+        MaSoThue
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
     }
-    KeHoachSanXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaDonHang FK "-> DonHang"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayBatDau "Ngày bắt đầu"
-        date NgayKetThuc "Ngày kết thúc"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        text GhiChu "Ghi chú"
-        bigint_unsigned MaBienBanBu FK "-> DotKiemKe"
+    class KeHoachSanXuat {
+        MaBanGhi PK
+        Ma
+        MaDonHang FK
+        MaXuong FK
+        MaNguoiTao FK
+        NgayBatDau
+        NgayKetThuc
+        TrangThai
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        GhiChu
+        MaBienBanBu FK
     }
-    BanBaoCaoSanXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        text GhiChu "Ghi chú"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        datetime(6) NgayGui "Thời điểm gửi"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(20) LoaiBaoCao "Loại báo cáo (sản xuất / thành phẩm)"
-        date NgayHoanThanh "Ngày hoàn thành"
-        bigint_unsigned MaThanhPhamCu UK
-        varchar(20) MucDichBaoCao "Mục đích báo cáo (nhu cầu, tiến độ, sự cố)"
-        decimal(5,2) PhanTramTienDo "Phần trăm tiến độ (0–100)"
-        tinyint(1) GuiBoPhanLapKeHoach "Có gửi Bộ phận lập kế hoạch (1/0)"
-        tinyint(1) XacNhanHoanTat "Xác nhận hoàn tất toàn bộ kế hoạch"
-        varchar(20) KieuThanhPham "Kiểu báo cáo thành phẩm (từng phần / cuối)"
+    class BanBaoCaoSanXuat {
+        MaBanGhi PK
+        Ma
+        MaKeHoachSanXuat FK
+        MaNguoiTao FK
+        GhiChu
+        TrangThai
+        NgayGui
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        LoaiBaoCao
+        NgayHoanThanh
+        MaThanhPhamCu
+        MucDichBaoCao
+        PhanTramTienDo
+        GuiBoPhanLapKeHoach
+        XacNhanHoanTat
+        KieuThanhPham
     }
-    ChiTietBaoCaoSanXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaBaoCaoSanXuat FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuongHienCo "Số lượng hiện có"
-        decimal(18,3) SoLuongCan "Số lượng cần"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(24) LoaiChiTiet "Loại dòng chi tiết"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(18,3) SoLuongSuDung "Số lượng đã sử dụng"
+    class ChiTietBaoCaoSanXuat {
+        MaBanGhi PK
+        MaBaoCaoSanXuat FK
+        MaMatHang FK
+        SoLuongHienCo
+        SoLuongCan
+        NgayTao
+        NgayCapNhat
+        LoaiChiTiet
+        SoLuong
+        SoLuongSuDung
     }
-    ChiTietLoBaoCaoSanXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaBaoCaoThanhPham FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaChiTietLo FK, UK "-> ChiTietLo"
-        decimal(18,3) SoLuong "Số lượng"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaChiTietBaoCao FK "-> ChiTietBaoCaoSanXuat"
+    class ChiTietLoBaoCaoSanXuat {
+        MaBanGhi PK
+        MaBaoCaoThanhPham FK
+        MaChiTietLo FK
+        SoLuong
+        NgayTao
+        NgayCapNhat
+        MaChiTietBaoCao FK
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        bigint_unsigned MaChiTietDonMuaHang FK "-> ChiTietDonMuaHang"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        decimal(18,3) SoLuongNhan "Số lượng nhận vào lô"
-        varchar(20) TrangThaiKiemTra "Trạng thái kiểm tra chất lượng của lô"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaYeuCauNhapThanhPham FK "-> PhieuYeuCauNhapXuat"
+    class ChiTietLo {
+        MaBanGhi PK
+        Ma
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        NgaySanXuat
+        HanSuDung
+        SoLuongNhan
+        TrangThaiKiemTra
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    BanBaoCaoSanXuat |o--o{ KeHoachMuaBan : "MaBaoCaoSanXuat"
-    BanBaoCaoSanXuat |o--o{ KeHoachMuaBan : "MaBaoCaoThanhPham"
-    NhaCungCap |o--o{ KeHoachMuaBan : "MaNhaCungCap"
-    KeHoachSanXuat |o--o{ KeHoachMuaBan : "MaKeHoachSanXuat"
-    KeHoachMuaBan ||--o{ ChiTietKeHoachMuaBan : "MaKeHoachKinhDoanh"
-    BanBaoCaoSanXuat |o--o{ DonMuaHang : "MaBaoCaoSanXuat"
-    KeHoachMuaBan |o--o| DonMuaHang : "MaKeHoachKinhDoanh"
-    NhaCungCap |o--o{ DonMuaHang : "MaNhaCungCap"
-    NhaCungCap |o--o{ ChiTietDonMuaHang : "MaNhaCungCap"
-    ChiTietKeHoachMuaBan |o--o{ ChiTietDonMuaHang : "MaChiTietKeHoachKinhDoanh"
-    DonMuaHang ||--o{ ChiTietDonMuaHang : "MaDonMuaHang"
-    KeHoachSanXuat ||--o{ BanBaoCaoSanXuat : "MaKeHoachSanXuat"
-    BanBaoCaoSanXuat ||--o{ ChiTietBaoCaoSanXuat : "MaBaoCaoSanXuat"
-    ChiTietBaoCaoSanXuat |o--o{ ChiTietLoBaoCaoSanXuat : "MaChiTietBaoCao"
-    BanBaoCaoSanXuat ||--o{ ChiTietLoBaoCaoSanXuat : "MaBaoCaoThanhPham"
-    ChiTietLo ||--o| ChiTietLoBaoCaoSanXuat : "MaChiTietLo"
-    ChiTietDonMuaHang |o--o{ ChiTietLo : "MaChiTietDonMuaHang"
-    KeHoachSanXuat |o--o{ ChiTietLo : "MaKeHoachSanXuat"
+    BanBaoCaoSanXuat "1" <-- "n" KeHoachMuaBan : MaBaoCaoSanXuat
+    BanBaoCaoSanXuat "1" <-- "n" KeHoachMuaBan : MaBaoCaoThanhPham
+    NhaCungCap "1" <-- "n" KeHoachMuaBan : MaNhaCungCap
+    KeHoachSanXuat "1" <-- "n" KeHoachMuaBan : MaKeHoachSanXuat
+    KeHoachMuaBan "1" <-- "n" ChiTietKeHoachMuaBan : MaKeHoachKinhDoanh
+    BanBaoCaoSanXuat "1" <-- "n" DonMuaHang : MaBaoCaoSanXuat
+    KeHoachMuaBan "1" <-- "n" DonMuaHang : MaKeHoachKinhDoanh
+    NhaCungCap "1" <-- "n" DonMuaHang : MaNhaCungCap
+    NhaCungCap "1" <-- "n" ChiTietDonMuaHang : MaNhaCungCap
+    ChiTietKeHoachMuaBan "1" <-- "n" ChiTietDonMuaHang : MaChiTietKeHoachKinhDoanh
+    DonMuaHang "1" <-- "n" ChiTietDonMuaHang : MaDonMuaHang
+    KeHoachSanXuat "1" <-- "n" BanBaoCaoSanXuat : MaKeHoachSanXuat
+    BanBaoCaoSanXuat "1" <-- "n" ChiTietBaoCaoSanXuat : MaBaoCaoSanXuat
+    ChiTietBaoCaoSanXuat "1" <-- "n" ChiTietLoBaoCaoSanXuat : MaChiTietBaoCao
+    BanBaoCaoSanXuat "1" <-- "n" ChiTietLoBaoCaoSanXuat : MaBaoCaoThanhPham
+    ChiTietLo "1" <-- "n" ChiTietLoBaoCaoSanXuat : MaChiTietLo
+    ChiTietDonMuaHang "1" <-- "n" ChiTietLo : MaChiTietDonMuaHang
+    KeHoachSanXuat "1" <-- "n" ChiTietLo : MaKeHoachSanXuat
 ```
 
 ## 6. Yêu cầu nhập/xuất, công việc và phân công kho
 
-Bảng trong nhóm: `PhieuYeuCauNhapXuat`, `ChiTietPhieuYeuCauNhapXuat`, `CongViec`, `PhanCongCongViec`, `PhanCongKho`, `ChiTietLo`, `ViTriKho`, `Kho`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    PhieuYeuCauNhapXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(20) Kieu "Kiểu / loại chứng từ"
-        varchar(30) PhuongThuc "Phương thức yêu cầu (nhập / xuất)"
-        bigint_unsigned MaDonMuaHang FK "-> DonMuaHang"
-        bigint_unsigned MaKeHoachKinhDoanh FK "-> KeHoachMuaBan"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        bigint_unsigned MaKho FK "-> Kho"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayYeuCau "Ngày yêu cầu"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        text GhiChu "Ghi chú"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaBaoCaoSanXuat FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaNguoiPhuTrach FK "-> NguoiDung"
-        varchar(20) LoaiNguonSanXuat "Nguồn tạo yêu cầu từ sản xuất"
-        datetime(6) ThoiDiemThucHien "Thời điểm đề nghị thực hiện"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class PhieuYeuCauNhapXuat {
+        MaBanGhi PK
+        Ma
+        Kieu
+        PhuongThuc
+        MaDonMuaHang FK
+        MaKeHoachKinhDoanh FK
+        MaKeHoachSanXuat FK
+        MaXuong FK
+        MaKho FK
+        MaNguoiTao FK
+        NgayYeuCau
+        TrangThai
+        GhiChu
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaBaoCaoSanXuat FK
+        MaNguoiPhuTrach FK
+        LoaiNguonSanXuat
+        ThoiDiemThucHien
     }
-    ChiTietPhieuYeuCauNhapXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaYeuCauKho FK "-> PhieuYeuCauNhapXuat"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        decimal(18,3) SoLuong "Số lượng"
-        text GhiChu "Ghi chú"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class ChiTietPhieuYeuCauNhapXuat {
+        MaBanGhi PK
+        MaYeuCauKho FK
+        MaMatHang FK
+        SoLuong
+        GhiChu
+        NgayTao
+        NgayCapNhat
     }
-    CongViec {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(200) TieuDe "Tiêu đề công việc"
-        text MoTa "Mô tả"
-        datetime(6) BatDauLuc "Thời điểm bắt đầu"
-        datetime(6) KetThucLuc "Thời điểm kết thúc"
-        varchar(20) MucDoUuTien "Mức độ ưu tiên"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        bigint_unsigned MaDotKiemKe FK "-> DotKiemKe"
-        bigint_unsigned MaDonMuaHang FK "-> DonMuaHang"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaYeuCauKho FK "-> PhieuYeuCauNhapXuat"
-        varchar(30) LoaiCongViec "Loại công việc"
-        bigint_unsigned MaNguoiPhuTrach FK "-> NguoiDung"
+    class CongViec {
+        MaBanGhi PK
+        Ma
+        TieuDe
+        MoTa
+        BatDauLuc
+        KetThucLuc
+        MucDoUuTien
+        TrangThai
+        MaDotKiemKe FK
+        MaDonMuaHang FK
+        MaNguoiTao FK
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaYeuCauKho FK
+        LoaiCongViec
+        MaNguoiPhuTrach FK
     }
-    PhanCongCongViec {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaCongViec FK "-> CongViec"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class PhanCongCongViec {
+        MaBanGhi PK
+        MaCongViec FK
+        MaNguoiDung FK
+        NgayTao
+        NgayCapNhat
     }
-    PhanCongKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaYeuCauKho FK "-> PhieuYeuCauNhapXuat"
-        bigint_unsigned MaCongViec FK "-> CongViec"
-        bigint_unsigned MaChiTietYeuCauKho FK "-> ChiTietPhieuYeuCauNhapXuat"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(18,3) SoLuongDaGhi "Số lượng đã ghi phiếu"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class PhanCongKho {
+        MaBanGhi PK
+        MaYeuCauKho FK
+        MaCongViec FK
+        MaChiTietYeuCauKho FK
+        MaNguoiDung FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        SoLuong
+        SoLuongDaGhi
+        NgayTao
+        NgayCapNhat
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        bigint_unsigned MaChiTietDonMuaHang FK "-> ChiTietDonMuaHang"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        decimal(18,3) SoLuongNhan "Số lượng nhận vào lô"
-        varchar(20) TrangThaiKiemTra "Trạng thái kiểm tra chất lượng của lô"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaYeuCauNhapThanhPham FK "-> PhieuYeuCauNhapXuat"
+    class ChiTietLo {
+        MaBanGhi PK
+        Ma
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        NgaySanXuat
+        HanSuDung
+        SoLuongNhan
+        TrangThaiKiemTra
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    ViTriKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKho FK "-> Kho"
-        varchar(40) Ma "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(120) TenKhu "Tên khu trong kho"
-        bigint_unsigned MaLoaiHangPhuTrach FK "-> LoaiHang"
-        int DoSau "Độ sâu ô (số tầng / hàng xếp)"
+    class ViTriKho {
+        MaBanGhi PK
+        MaKho FK
+        Ma
+        Ten
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        TenKhu
+        MaLoaiHangPhuTrach FK
+        DoSau
     }
-    Kho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        varchar(500) DiaChi "Địa chỉ"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        varchar(24) LoaiKho "Loại kho (nguyên vật liệu, thành phẩm, cách ly...)"
+    class Kho {
+        MaBanGhi PK
+        Ma
+        Ten
+        DiaChi
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        MaXuong FK
+        LoaiKho
     }
-    Kho ||--o{ PhieuYeuCauNhapXuat : "MaKho"
-    PhieuYeuCauNhapXuat ||--o{ ChiTietPhieuYeuCauNhapXuat : "MaYeuCauKho"
-    PhieuYeuCauNhapXuat |o--o{ CongViec : "MaYeuCauKho"
-    CongViec ||--o{ PhanCongCongViec : "MaCongViec"
-    CongViec ||--o{ PhanCongKho : "MaCongViec"
-    ChiTietPhieuYeuCauNhapXuat ||--o{ PhanCongKho : "MaChiTietYeuCauKho"
-    ChiTietLo ||--o{ PhanCongKho : "MaChiTietLo"
-    ViTriKho ||--o{ PhanCongKho : "MaViTriKho"
-    PhieuYeuCauNhapXuat ||--o{ PhanCongKho : "MaYeuCauKho"
-    PhieuYeuCauNhapXuat |o--o{ ChiTietLo : "MaYeuCauNhapThanhPham"
-    Kho ||--o{ ViTriKho : "MaKho"
+    Kho "1" <-- "n" PhieuYeuCauNhapXuat : MaKho
+    PhieuYeuCauNhapXuat "1" <-- "n" ChiTietPhieuYeuCauNhapXuat : MaYeuCauKho
+    PhieuYeuCauNhapXuat "1" <-- "n" CongViec : MaYeuCauKho
+    CongViec "1" <-- "n" PhanCongCongViec : MaCongViec
+    CongViec "1" <-- "n" PhanCongKho : MaCongViec
+    ChiTietPhieuYeuCauNhapXuat "1" <-- "n" PhanCongKho : MaChiTietYeuCauKho
+    ChiTietLo "1" <-- "n" PhanCongKho : MaChiTietLo
+    ViTriKho "1" <-- "n" PhanCongKho : MaViTriKho
+    PhieuYeuCauNhapXuat "1" <-- "n" PhanCongKho : MaYeuCauKho
+    PhieuYeuCauNhapXuat "1" <-- "n" ChiTietLo : MaYeuCauNhapThanhPham
+    Kho "1" <-- "n" ViTriKho : MaKho
 ```
 
 ## 7. Phiếu nhập/xuất kho
 
-Bảng trong nhóm: `PhieuKho`, `ChiTietPhieuKho`, `PhieuYeuCauNhapXuat`, `CongViec`, `PhanCongKho`, `ChiTietLo`, `ViTriKho`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    PhieuKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(10) Kieu "Kiểu / loại chứng từ"
-        bigint_unsigned MaYeuCauKho FK "-> PhieuYeuCauNhapXuat"
-        bigint_unsigned MaKho FK "-> Kho"
-        bigint_unsigned MaNguoiGhiSo FK "-> NguoiDung"
-        datetime(6) NgayGhiSo "Thời điểm ghi sổ"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        text GhiChu "Ghi chú"
-        varchar(100) KhoaChongLap UK "Khóa chống gửi trùng"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaCongViec FK "-> CongViec"
-        bigint_unsigned MaLoTraVe FK, UK "-> LoHang"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class PhieuKho {
+        MaBanGhi PK
+        Ma
+        Kieu
+        MaYeuCauKho FK
+        MaKho FK
+        MaNguoiGhiSo FK
+        NgayGhiSo
+        TrangThai
+        GhiChu
+        KhoaChongLap
+        NgayTao
+        NgayCapNhat
+        MaCongViec FK
+        MaLoTraVe FK
     }
-    ChiTietPhieuKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaPhieuKho FK "-> PhieuKho"
-        bigint_unsigned MaChiTietYeuCauKho FK "-> ChiTietPhieuYeuCauNhapXuat"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) SoLuong "Số lượng"
-        text LyDoChenhLech "Lý do chênh lệch so với yêu cầu"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaPhanCongKho FK "-> PhanCongKho"
-        bigint_unsigned MaChiTietTraVe FK "-> ChiTietLoTraVe"
+    class ChiTietPhieuKho {
+        MaBanGhi PK
+        MaPhieuKho FK
+        MaChiTietYeuCauKho FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        SoLuong
+        LyDoChenhLech
+        NgayTao
+        NgayCapNhat
+        MaPhanCongKho FK
+        MaChiTietTraVe FK
     }
-    PhieuYeuCauNhapXuat {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(20) Kieu "Kiểu / loại chứng từ"
-        varchar(30) PhuongThuc "Phương thức yêu cầu (nhập / xuất)"
-        bigint_unsigned MaDonMuaHang FK "-> DonMuaHang"
-        bigint_unsigned MaKeHoachKinhDoanh FK "-> KeHoachMuaBan"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        bigint_unsigned MaKho FK "-> Kho"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayYeuCau "Ngày yêu cầu"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        text GhiChu "Ghi chú"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaBaoCaoSanXuat FK "-> BanBaoCaoSanXuat"
-        bigint_unsigned MaNguoiPhuTrach FK "-> NguoiDung"
-        varchar(20) LoaiNguonSanXuat "Nguồn tạo yêu cầu từ sản xuất"
-        datetime(6) ThoiDiemThucHien "Thời điểm đề nghị thực hiện"
+    class PhieuYeuCauNhapXuat {
+        MaBanGhi PK
+        Ma
+        Kieu
+        PhuongThuc
+        MaDonMuaHang FK
+        MaKeHoachKinhDoanh FK
+        MaKeHoachSanXuat FK
+        MaXuong FK
+        MaKho FK
+        MaNguoiTao FK
+        NgayYeuCau
+        TrangThai
+        GhiChu
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaBaoCaoSanXuat FK
+        MaNguoiPhuTrach FK
+        LoaiNguonSanXuat
+        ThoiDiemThucHien
     }
-    CongViec {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(200) TieuDe "Tiêu đề công việc"
-        text MoTa "Mô tả"
-        datetime(6) BatDauLuc "Thời điểm bắt đầu"
-        datetime(6) KetThucLuc "Thời điểm kết thúc"
-        varchar(20) MucDoUuTien "Mức độ ưu tiên"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        bigint_unsigned MaDotKiemKe FK "-> DotKiemKe"
-        bigint_unsigned MaDonMuaHang FK "-> DonMuaHang"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaYeuCauKho FK "-> PhieuYeuCauNhapXuat"
-        varchar(30) LoaiCongViec "Loại công việc"
-        bigint_unsigned MaNguoiPhuTrach FK "-> NguoiDung"
+    class CongViec {
+        MaBanGhi PK
+        Ma
+        TieuDe
+        MoTa
+        BatDauLuc
+        KetThucLuc
+        MucDoUuTien
+        TrangThai
+        MaDotKiemKe FK
+        MaDonMuaHang FK
+        MaNguoiTao FK
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaYeuCauKho FK
+        LoaiCongViec
+        MaNguoiPhuTrach FK
     }
-    PhanCongKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaYeuCauKho FK "-> PhieuYeuCauNhapXuat"
-        bigint_unsigned MaCongViec FK "-> CongViec"
-        bigint_unsigned MaChiTietYeuCauKho FK "-> ChiTietPhieuYeuCauNhapXuat"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) SoLuong "Số lượng"
-        decimal(18,3) SoLuongDaGhi "Số lượng đã ghi phiếu"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class PhanCongKho {
+        MaBanGhi PK
+        MaYeuCauKho FK
+        MaCongViec FK
+        MaChiTietYeuCauKho FK
+        MaNguoiDung FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        SoLuong
+        SoLuongDaGhi
+        NgayTao
+        NgayCapNhat
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        bigint_unsigned MaChiTietDonMuaHang FK "-> ChiTietDonMuaHang"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        decimal(18,3) SoLuongNhan "Số lượng nhận vào lô"
-        varchar(20) TrangThaiKiemTra "Trạng thái kiểm tra chất lượng của lô"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaYeuCauNhapThanhPham FK "-> PhieuYeuCauNhapXuat"
+    class ChiTietLo {
+        MaBanGhi PK
+        Ma
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        NgaySanXuat
+        HanSuDung
+        SoLuongNhan
+        TrangThaiKiemTra
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    ViTriKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKho FK "-> Kho"
-        varchar(40) Ma "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(120) TenKhu "Tên khu trong kho"
-        bigint_unsigned MaLoaiHangPhuTrach FK "-> LoaiHang"
-        int DoSau "Độ sâu ô (số tầng / hàng xếp)"
+    class ViTriKho {
+        MaBanGhi PK
+        MaKho FK
+        Ma
+        Ten
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        TenKhu
+        MaLoaiHangPhuTrach FK
+        DoSau
     }
-    CongViec |o--o{ PhieuKho : "MaCongViec"
-    PhieuYeuCauNhapXuat |o--o{ PhieuKho : "MaYeuCauKho"
-    ChiTietLo ||--o{ ChiTietPhieuKho : "MaChiTietLo"
-    PhieuKho ||--o{ ChiTietPhieuKho : "MaPhieuKho"
-    ViTriKho ||--o{ ChiTietPhieuKho : "MaViTriKho"
-    PhanCongKho |o--o{ ChiTietPhieuKho : "MaPhanCongKho"
-    PhieuYeuCauNhapXuat |o--o{ CongViec : "MaYeuCauKho"
-    CongViec ||--o{ PhanCongKho : "MaCongViec"
-    ChiTietLo ||--o{ PhanCongKho : "MaChiTietLo"
-    ViTriKho ||--o{ PhanCongKho : "MaViTriKho"
-    PhieuYeuCauNhapXuat ||--o{ PhanCongKho : "MaYeuCauKho"
-    PhieuYeuCauNhapXuat |o--o{ ChiTietLo : "MaYeuCauNhapThanhPham"
+    CongViec "1" <-- "n" PhieuKho : MaCongViec
+    PhieuYeuCauNhapXuat "1" <-- "n" PhieuKho : MaYeuCauKho
+    ChiTietLo "1" <-- "n" ChiTietPhieuKho : MaChiTietLo
+    PhieuKho "1" <-- "n" ChiTietPhieuKho : MaPhieuKho
+    ViTriKho "1" <-- "n" ChiTietPhieuKho : MaViTriKho
+    PhanCongKho "1" <-- "n" ChiTietPhieuKho : MaPhanCongKho
+    PhieuYeuCauNhapXuat "1" <-- "n" CongViec : MaYeuCauKho
+    CongViec "1" <-- "n" PhanCongKho : MaCongViec
+    ChiTietLo "1" <-- "n" PhanCongKho : MaChiTietLo
+    ViTriKho "1" <-- "n" PhanCongKho : MaViTriKho
+    PhieuYeuCauNhapXuat "1" <-- "n" PhanCongKho : MaYeuCauKho
+    PhieuYeuCauNhapXuat "1" <-- "n" ChiTietLo : MaYeuCauNhapThanhPham
 ```
 
 ## 8. Tồn kho, biến động kho và hàng trả về
 
-Bảng trong nhóm: `TonKho`, `BienDongKho`, `LoHang`, `ChiTietLoTraVe`, `ChiTietLo`, `ChiTietPhieuKho`, `ViTriKho`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    TonKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) SoLuong "Số lượng"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class TonKho {
+        MaBanGhi PK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        SoLuong
+        PhienBan
+        NgayTao
+        NgayCapNhat
     }
-    BienDongKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) BienDongSoLuong "Số lượng tăng (+) / giảm (−)"
-        bigint_unsigned MaChiTietPhieuKho FK "-> ChiTietPhieuKho"
-        bigint_unsigned MaDeXuatXuLy FK "-> BanDeXuatXuLyNgoaiLe"
-        bigint_unsigned MaChiTietKiemKe FK "-> ChiTietPhieuKiemKe"
-        datetime(6) NgayGhiSo "Thời điểm ghi sổ"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        varchar(150) KhoaNghiepVu UK "Khóa nghiệp vụ chống ghi trùng"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class BienDongKho {
+        MaBanGhi PK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        BienDongSoLuong
+        MaChiTietPhieuKho FK
+        MaDeXuatXuLy FK
+        MaChiTietKiemKe FK
+        NgayGhiSo
+        MaNguoiTao FK
+        KhoaNghiepVu
+        NgayTao
+        NgayCapNhat
     }
-    LoHang {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(24) LoaiLo "Loại lô (nhập / trả về)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        text GhiChu "Ghi chú"
-        varchar(20) HuongTra "Hướng trả (khách trả / trả nhà cung cấp)"
-        varchar(20) TrangThaiTra "Trạng thái xử lý trả hàng"
-        int PhienBanTra "Phiên bản bản ghi trả hàng"
-        bigint_unsigned MaNguoiNhanTra FK "-> NguoiDung"
-        bigint_unsigned MaKhoNhanTra FK "-> Kho"
-        bigint_unsigned MaNguoiLapTra FK "-> NguoiDung"
-        bigint_unsigned MaKeHoachNhapThanhPham FK, UK "-> KeHoachSanXuat"
+    class LoHang {
+        MaBanGhi PK
+        Ma
+        LoaiLo
+        NgayTao
+        GhiChu
+        HuongTra
+        TrangThaiTra
+        PhienBanTra
+        MaNguoiNhanTra FK
+        MaKhoNhanTra FK
+        MaNguoiLapTra FK
+        MaKeHoachNhapThanhPham FK
     }
-    ChiTietLoTraVe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaChiTietLoGoc FK "-> ChiTietLo"
-        decimal(18,3) SoLuong "Số lượng"
-        bigint_unsigned MaDeXuatXuLy FK, UK "-> BanDeXuatXuLyNgoaiLe"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        bigint_unsigned MaChiTietKiemTraChatLuong FK, UK "-> ChiTietKetQuaKiemTraQCAC"
-        bigint_unsigned MaChiTietPhieuXuat FK "-> ChiTietPhieuKho"
-        bigint_unsigned MaChiTietLoNhan FK, UK "-> ChiTietLo"
-        bigint_unsigned MaViTriNhan FK "-> ViTriKho"
+    class ChiTietLoTraVe {
+        MaBanGhi PK
+        MaLoHang FK
+        MaChiTietLoGoc FK
+        SoLuong
+        MaDeXuatXuLy FK
+        NgayTao
+        MaChiTietKiemTraChatLuong FK
+        MaChiTietPhieuXuat FK
+        MaChiTietLoNhan FK
+        MaViTriNhan FK
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        bigint_unsigned MaChiTietDonMuaHang FK "-> ChiTietDonMuaHang"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        decimal(18,3) SoLuongNhan "Số lượng nhận vào lô"
-        varchar(20) TrangThaiKiemTra "Trạng thái kiểm tra chất lượng của lô"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaYeuCauNhapThanhPham FK "-> PhieuYeuCauNhapXuat"
+    class ChiTietLo {
+        MaBanGhi PK
+        Ma
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        NgaySanXuat
+        HanSuDung
+        SoLuongNhan
+        TrangThaiKiemTra
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    ChiTietPhieuKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaPhieuKho FK "-> PhieuKho"
-        bigint_unsigned MaChiTietYeuCauKho FK "-> ChiTietPhieuYeuCauNhapXuat"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) SoLuong "Số lượng"
-        text LyDoChenhLech "Lý do chênh lệch so với yêu cầu"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaPhanCongKho FK "-> PhanCongKho"
-        bigint_unsigned MaChiTietTraVe FK "-> ChiTietLoTraVe"
+    class ChiTietPhieuKho {
+        MaBanGhi PK
+        MaPhieuKho FK
+        MaChiTietYeuCauKho FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        SoLuong
+        LyDoChenhLech
+        NgayTao
+        NgayCapNhat
+        MaPhanCongKho FK
+        MaChiTietTraVe FK
     }
-    ViTriKho {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKho FK "-> Kho"
-        varchar(40) Ma "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(150) Ten "Tên"
-        tinyint(1) ConHoatDong "Còn hoạt động hay không (1: có, 0: ngừng)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(120) TenKhu "Tên khu trong kho"
-        bigint_unsigned MaLoaiHangPhuTrach FK "-> LoaiHang"
-        int DoSau "Độ sâu ô (số tầng / hàng xếp)"
+    class ViTriKho {
+        MaBanGhi PK
+        MaKho FK
+        Ma
+        Ten
+        ConHoatDong
+        NgayTao
+        NgayCapNhat
+        TenKhu
+        MaLoaiHangPhuTrach FK
+        DoSau
     }
-    ChiTietLo ||--o{ TonKho : "MaChiTietLo"
-    ViTriKho ||--o{ TonKho : "MaViTriKho"
-    ChiTietPhieuKho |o--o{ BienDongKho : "MaChiTietPhieuKho"
-    ChiTietLo ||--o{ BienDongKho : "MaChiTietLo"
-    ViTriKho ||--o{ BienDongKho : "MaViTriKho"
-    ChiTietLo ||--o{ ChiTietLoTraVe : "MaChiTietLoGoc"
-    LoHang ||--o{ ChiTietLoTraVe : "MaLoHang"
-    ChiTietLo |o--o| ChiTietLoTraVe : "MaChiTietLoNhan"
-    ChiTietPhieuKho |o--o{ ChiTietLoTraVe : "MaChiTietPhieuXuat"
-    ViTriKho |o--o{ ChiTietLoTraVe : "MaViTriNhan"
-    LoHang |o--o{ ChiTietLo : "MaLoHang"
-    ChiTietLoTraVe |o--o{ ChiTietPhieuKho : "MaChiTietTraVe"
-    ChiTietLo ||--o{ ChiTietPhieuKho : "MaChiTietLo"
-    ViTriKho ||--o{ ChiTietPhieuKho : "MaViTriKho"
+    ChiTietLo "1" <-- "n" TonKho : MaChiTietLo
+    ViTriKho "1" <-- "n" TonKho : MaViTriKho
+    ChiTietPhieuKho "1" <-- "n" BienDongKho : MaChiTietPhieuKho
+    ChiTietLo "1" <-- "n" BienDongKho : MaChiTietLo
+    ViTriKho "1" <-- "n" BienDongKho : MaViTriKho
+    ChiTietLo "1" <-- "n" ChiTietLoTraVe : MaChiTietLoGoc
+    LoHang "1" <-- "n" ChiTietLoTraVe : MaLoHang
+    ChiTietLo "1" <-- "n" ChiTietLoTraVe : MaChiTietLoNhan
+    ChiTietPhieuKho "1" <-- "n" ChiTietLoTraVe : MaChiTietPhieuXuat
+    ViTriKho "1" <-- "n" ChiTietLoTraVe : MaViTriNhan
+    LoHang "1" <-- "n" ChiTietLo : MaLoHang
+    ChiTietLoTraVe "1" <-- "n" ChiTietPhieuKho : MaChiTietTraVe
+    ChiTietLo "1" <-- "n" ChiTietPhieuKho : MaChiTietLo
+    ViTriKho "1" <-- "n" ChiTietPhieuKho : MaViTriKho
 ```
 
 ## 9. Kiểm tra chất lượng QC/AC
 
-Bảng trong nhóm: `DotKiemKe`, `PhanCongLichKiemTra`, `LoLichKiemTra`, `KetQuaKiemTraQCAC`, `ChiTietKetQuaKiemTraQCAC`, `ChungTuBuQC`, `ThucKiemKeHoachMua`, `ChiTietLo`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    DotKiemKe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayDuKien "Ngày dự kiến"
-        datetime(6) BatDauLuc "Thời điểm bắt đầu"
-        datetime(6) KetThucLuc "Thời điểm kết thúc"
-        varchar(20) LoaiMatHang "Loại mặt hàng được kiểm (nguyên vật liệu / thành phẩm)"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        text GhiChu "Ghi chú"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(20) LoaiDot "Loại đợt (kiểm kê kho / kiểm tra lô)"
-        varchar(20) LoaiKiemTra "Loại kiểm tra"
-        varchar(500) DiaDiem "Địa điểm"
-        bigint_unsigned MaKeHoachMuaQC FK "-> KeHoachMuaBan"
-        bigint_unsigned MaKeHoachSanXuatQC FK "-> KeHoachSanXuat"
-        tinyint(1) KiemSoLuong "Có kiểm số lượng hay không"
-        tinyint(1) KiemChatLuong "Có kiểm chất lượng hay không"
-        text BienBanKetLuan "Nội dung kết luận của biên bản"
-        varchar(20) BienBanTrangThai "Trạng thái biên bản"
-        bigint_unsigned BienBanNguoiLap "Người lập biên bản"
-        datetime(6) BienBanNgayGui "Thời điểm gửi biên bản"
-        json BienBanDuLieu "Dữ liệu chi tiết biên bản (JSON)"
-        text NgoaiLeMoTa "Mô tả ngoại lệ ghi trong biên bản"
-        varchar(24) NgoaiLeTrangThai "Trạng thái xử lý ngoại lệ"
-        text NgoaiLeCachXuLy "Cách xử lý ngoại lệ"
-        bigint_unsigned NgoaiLeMaXuong "Xưởng liên quan ngoại lệ"
-        bigint_unsigned NgoaiLeNguoiXuLy "Người xử lý ngoại lệ"
-        text NgoaiLeYKienPheDuyet "Ý kiến phê duyệt ngoại lệ"
-        bigint_unsigned NgoaiLeNguoiDuyet "Người duyệt ngoại lệ"
-        bigint_unsigned NguoiLapBienBanDuocChon "Người được chọn lập biên bản"
-        tinyint KiemTheoKeHoach
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class DotKiemKe {
+        MaBanGhi PK
+        Ma
+        MaNguoiTao FK
+        NgayDuKien
+        BatDauLuc
+        KetThucLuc
+        LoaiMatHang
+        TrangThai
+        GhiChu
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        LoaiDot
+        LoaiKiemTra
+        DiaDiem
+        MaKeHoachMuaQC FK
+        MaKeHoachSanXuatQC FK
+        KiemSoLuong
+        KiemChatLuong
+        BienBanKetLuan
+        BienBanTrangThai
+        BienBanNguoiLap
+        BienBanNgayGui
+        BienBanDuLieu
+        NgoaiLeMoTa
+        NgoaiLeTrangThai
+        NgoaiLeCachXuLy
+        NgoaiLeMaXuong
+        NgoaiLeNguoiXuLy
+        NgoaiLeYKienPheDuyet
+        NgoaiLeNguoiDuyet
+        NguoiLapBienBanDuocChon
+        KiemTheoKeHoach
     }
-    PhanCongLichKiemTra {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaLichKiemTra FK "-> DotKiemKe"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class PhanCongLichKiemTra {
+        MaBanGhi PK
+        MaLichKiemTra FK
+        MaNguoiDung FK
+        NgayTao
+        NgayCapNhat
     }
-    LoLichKiemTra {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaLichKiemTra FK "-> DotKiemKe"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        decimal(18,3) SoLuongDem "Số lượng đếm được"
-        bigint_unsigned NguoiDem "Người đếm"
-        datetime(6) ThoiDiemDem "Thời điểm đếm"
+    class LoLichKiemTra {
+        MaBanGhi PK
+        MaLichKiemTra FK
+        MaChiTietLo FK
+        NgayTao
+        NgayCapNhat
+        SoLuongDem
+        NguoiDem
+        ThoiDiemDem
     }
-    KetQuaKiemTraQCAC {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaNguoiKiemTra FK "-> NguoiDung"
-        datetime(6) NgayKiemTra "Ngày kiểm tra"
-        text GhiChu "Ghi chú"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLichKiemTra FK "-> DotKiemKe"
+    class KetQuaKiemTraQCAC {
+        MaBanGhi PK
+        Ma
+        MaNguoiKiemTra FK
+        NgayKiemTra
+        GhiChu
+        TrangThai
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLichKiemTra FK
     }
-    ChiTietKetQuaKiemTraQCAC {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaPhieuKiemTraChatLuong FK "-> KetQuaKiemTraQCAC"
-        bigint_unsigned MaChiTietLo FK, UK "-> ChiTietLo"
-        decimal(18,3) SoLuongKiemTra "Số lượng kiểm tra"
-        decimal(18,3) SoLuongDat "Số lượng đạt"
-        decimal(18,3) SoLuongLoi "Số lượng lỗi"
-        text Loi "Mô tả lỗi"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class ChiTietKetQuaKiemTraQCAC {
+        MaBanGhi PK
+        MaPhieuKiemTraChatLuong FK
+        MaChiTietLo FK
+        SoLuongKiemTra
+        SoLuongDat
+        SoLuongLoi
+        Loi
+        NgayTao
+        NgayCapNhat
     }
-    ChungTuBuQC {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKetQuaKiemTra FK "-> KetQuaKiemTraQCAC"
-        int PhienBanGoc "Phiên bản gốc của kết quả QC"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        text LyDo "Lý do"
-        json DuLieuTruoc "Dữ liệu trước khi thay đổi (JSON)"
-        json DuLieuSau "Dữ liệu sau khi thay đổi (JSON)"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
+    class ChungTuBuQC {
+        MaBanGhi PK
+        MaKetQuaKiemTra FK
+        PhienBanGoc
+        MaNguoiTao FK
+        LyDo
+        DuLieuTruoc
+        DuLieuSau
+        NgayTao
     }
-    ThucKiemKeHoachMua {
-        bigint_unsigned MaDot PK, FK "-> DotKiemKe"
-        bigint_unsigned MaDongDonMua PK, FK "-> ChiTietDonMuaHang"
-        decimal(18,3) SoDem "Số đếm"
-        decimal(18,3) ThucNhan "Số thực nhận"
-        decimal(18,3) SoDat "Số đạt"
-        decimal(18,3) SoLoi "Số lỗi"
-        varchar(5000) MoTaLoi "Mô tả lỗi"
-        bigint_unsigned NguoiDem "Người đếm"
-        bigint_unsigned NguoiQC "Người kiểm QC"
-        datetime(6) NgayDem "Thời điểm đếm"
-        datetime(6) NgayQC "Thời điểm kiểm QC"
-        bigint_unsigned MaLo FK "-> ChiTietLo"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        int SoNgayHanDung "Số ngày hạn dùng"
+    class ThucKiemKeHoachMua {
+        MaDot PK/FK
+        MaDongDonMua PK/FK
+        SoDem
+        ThucNhan
+        SoDat
+        SoLoi
+        MoTaLoi
+        NguoiDem
+        NguoiQC
+        NgayDem
+        NgayQC
+        MaLo FK
+        NgaySanXuat
+        HanSuDung
+        SoNgayHanDung
     }
-    ChiTietLo {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(50) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaMatHang FK "-> MatHang"
-        bigint_unsigned MaChiTietDonMuaHang FK "-> ChiTietDonMuaHang"
-        bigint_unsigned MaKeHoachSanXuat FK "-> KeHoachSanXuat"
-        date NgaySanXuat "Ngày sản xuất"
-        date HanSuDung "Hạn sử dụng"
-        decimal(18,3) SoLuongNhan "Số lượng nhận vào lô"
-        varchar(20) TrangThaiKiemTra "Trạng thái kiểm tra chất lượng của lô"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        bigint_unsigned MaLoHang FK "-> LoHang"
-        bigint_unsigned MaYeuCauNhapThanhPham FK "-> PhieuYeuCauNhapXuat"
+    class ChiTietLo {
+        MaBanGhi PK
+        Ma
+        MaMatHang FK
+        MaChiTietDonMuaHang FK
+        MaKeHoachSanXuat FK
+        NgaySanXuat
+        HanSuDung
+        SoLuongNhan
+        TrangThaiKiemTra
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        MaLoHang FK
+        MaYeuCauNhapThanhPham FK
     }
-    DotKiemKe ||--o{ PhanCongLichKiemTra : "MaLichKiemTra"
-    DotKiemKe ||--o{ LoLichKiemTra : "MaLichKiemTra"
-    ChiTietLo ||--o{ LoLichKiemTra : "MaChiTietLo"
-    DotKiemKe |o--o{ KetQuaKiemTraQCAC : "MaLichKiemTra"
-    ChiTietLo ||--o| ChiTietKetQuaKiemTraQCAC : "MaChiTietLo"
-    KetQuaKiemTraQCAC ||--o{ ChiTietKetQuaKiemTraQCAC : "MaPhieuKiemTraChatLuong"
-    KetQuaKiemTraQCAC ||--o{ ChungTuBuQC : "MaKetQuaKiemTra"
-    DotKiemKe ||--o{ ThucKiemKeHoachMua : "MaDot"
-    ChiTietLo |o--o{ ThucKiemKeHoachMua : "MaLo"
+    DotKiemKe "1" <-- "n" PhanCongLichKiemTra : MaLichKiemTra
+    DotKiemKe "1" <-- "n" LoLichKiemTra : MaLichKiemTra
+    ChiTietLo "1" <-- "n" LoLichKiemTra : MaChiTietLo
+    DotKiemKe "1" <-- "n" KetQuaKiemTraQCAC : MaLichKiemTra
+    ChiTietLo "1" <-- "n" ChiTietKetQuaKiemTraQCAC : MaChiTietLo
+    KetQuaKiemTraQCAC "1" <-- "n" ChiTietKetQuaKiemTraQCAC : MaPhieuKiemTraChatLuong
+    KetQuaKiemTraQCAC "1" <-- "n" ChungTuBuQC : MaKetQuaKiemTra
+    DotKiemKe "1" <-- "n" ThucKiemKeHoachMua : MaDot
+    ChiTietLo "1" <-- "n" ThucKiemKeHoachMua : MaLo
 ```
 
 ## 10. Kiểm kê và xử lý ngoại lệ
 
-Bảng trong nhóm: `DotKiemKe`, `PhieuKiemKe`, `ChiTietPhieuKiemKe`, `PhanCongKiemKe`, `PhanCongKetLuanKiemKe`, `BanDeXuatXuLyNgoaiLe`, `KetQuaXuLyNgoaiLe`, `PhanBoXuLy`, `TaiKiemChatLuong`, `ChiTietKetQuaKiemTraQCAC`.
-
 ```mermaid
-%%{init: {'theme': 'neutral'}}%%
-erDiagram
-    DotKiemKe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        date NgayDuKien "Ngày dự kiến"
-        datetime(6) BatDauLuc "Thời điểm bắt đầu"
-        datetime(6) KetThucLuc "Thời điểm kết thúc"
-        varchar(20) LoaiMatHang "Loại mặt hàng được kiểm (nguyên vật liệu / thành phẩm)"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        text GhiChu "Ghi chú"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        varchar(20) LoaiDot "Loại đợt (kiểm kê kho / kiểm tra lô)"
-        varchar(20) LoaiKiemTra "Loại kiểm tra"
-        varchar(500) DiaDiem "Địa điểm"
-        bigint_unsigned MaKeHoachMuaQC FK "-> KeHoachMuaBan"
-        bigint_unsigned MaKeHoachSanXuatQC FK "-> KeHoachSanXuat"
-        tinyint(1) KiemSoLuong "Có kiểm số lượng hay không"
-        tinyint(1) KiemChatLuong "Có kiểm chất lượng hay không"
-        text BienBanKetLuan "Nội dung kết luận của biên bản"
-        varchar(20) BienBanTrangThai "Trạng thái biên bản"
-        bigint_unsigned BienBanNguoiLap "Người lập biên bản"
-        datetime(6) BienBanNgayGui "Thời điểm gửi biên bản"
-        json BienBanDuLieu "Dữ liệu chi tiết biên bản (JSON)"
-        text NgoaiLeMoTa "Mô tả ngoại lệ ghi trong biên bản"
-        varchar(24) NgoaiLeTrangThai "Trạng thái xử lý ngoại lệ"
-        text NgoaiLeCachXuLy "Cách xử lý ngoại lệ"
-        bigint_unsigned NgoaiLeMaXuong "Xưởng liên quan ngoại lệ"
-        bigint_unsigned NgoaiLeNguoiXuLy "Người xử lý ngoại lệ"
-        text NgoaiLeYKienPheDuyet "Ý kiến phê duyệt ngoại lệ"
-        bigint_unsigned NgoaiLeNguoiDuyet "Người duyệt ngoại lệ"
-        bigint_unsigned NguoiLapBienBanDuocChon "Người được chọn lập biên bản"
-        tinyint KiemTheoKeHoach
+%%{init: {'theme': 'neutral', 'class': {'hideEmptyMembersBox': true}}}%%
+classDiagram
+    direction TB
+    class DotKiemKe {
+        MaBanGhi PK
+        Ma
+        MaNguoiTao FK
+        NgayDuKien
+        BatDauLuc
+        KetThucLuc
+        LoaiMatHang
+        TrangThai
+        GhiChu
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        LoaiDot
+        LoaiKiemTra
+        DiaDiem
+        MaKeHoachMuaQC FK
+        MaKeHoachSanXuatQC FK
+        KiemSoLuong
+        KiemChatLuong
+        BienBanKetLuan
+        BienBanTrangThai
+        BienBanNguoiLap
+        BienBanNgayGui
+        BienBanDuLieu
+        NgoaiLeMoTa
+        NgoaiLeTrangThai
+        NgoaiLeCachXuLy
+        NgoaiLeMaXuong
+        NgoaiLeNguoiXuLy
+        NgoaiLeYKienPheDuyet
+        NgoaiLeNguoiDuyet
+        NguoiLapBienBanDuocChon
+        KiemTheoKeHoach
     }
-    PhieuKiemKe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaDotKiemKe FK "-> DotKiemKe"
-        bigint_unsigned MaKho FK "-> Kho"
-        varchar(20) TrangThai "Trạng thái của bản ghi"
-        datetime(6) NgayChotSo "Thời điểm chốt số liệu hệ thống"
-        datetime(6) NgayHoanTat "Thời điểm hoàn tất"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
-        text NhanXet "Nhận xét"
-        varchar(20) TrangThaiBienBan "Trạng thái biên bản"
-        datetime(6) NgayGui "Thời điểm gửi"
-        bigint_unsigned MaNguoiTao
+    class PhieuKiemKe {
+        MaBanGhi PK
+        MaDotKiemKe FK
+        MaKho FK
+        TrangThai
+        NgayChotSo
+        NgayHoanTat
+        PhienBan
+        NgayTao
+        NgayCapNhat
+        NhanXet
+        TrangThaiBienBan
+        NgayGui
+        MaNguoiTao
     }
-    ChiTietPhieuKiemKe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKhoKiemKe FK "-> PhieuKiemKe"
-        bigint_unsigned MaChiTietLo FK "-> ChiTietLo"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        varchar(20) NhomChatLuong "Nhóm chất lượng của hàng (khả dụng, cách ly, lỗi...)"
-        decimal(18,3) SoLuongHeThong "Số lượng theo hệ thống"
-        decimal(18,3) SoLuongThucTe "Số lượng thực tế đếm được"
-        bigint_unsigned MaNguoiDem FK "-> NguoiDung"
-        datetime(6) NgayDem "Thời điểm đếm"
-        text NguyenNhan "Nguyên nhân chênh lệch"
-        varchar(30) TrangThaiXuLy "Trạng thái xử lý chênh lệch"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class ChiTietPhieuKiemKe {
+        MaBanGhi PK
+        MaKhoKiemKe FK
+        MaChiTietLo FK
+        MaViTriKho FK
+        NhomChatLuong
+        SoLuongHeThong
+        SoLuongThucTe
+        MaNguoiDem FK
+        NgayDem
+        NguyenNhan
+        TrangThaiXuLy
+        PhienBan
+        NgayTao
+        NgayCapNhat
     }
-    PhanCongKiemKe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaKhoKiemKe FK "-> PhieuKiemKe"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class PhanCongKiemKe {
+        MaBanGhi PK
+        MaKhoKiemKe FK
+        MaNguoiDung FK
+        NgayTao
+        NgayCapNhat
     }
-    PhanCongKetLuanKiemKe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaPhieuKiemKe FK "-> PhieuKiemKe"
-        bigint_unsigned MaNguoiDung FK "-> NguoiDung"
+    class PhanCongKetLuanKiemKe {
+        MaBanGhi PK
+        MaPhieuKiemKe FK
+        MaNguoiDung FK
     }
-    BanDeXuatXuLyNgoaiLe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        varchar(40) Ma UK "Mã nghiệp vụ dễ đọc, không trùng"
-        varchar(30) Kieu "Kiểu / loại chứng từ"
-        bigint_unsigned MaChiTietKiemTraChatLuong FK "-> ChiTietKetQuaKiemTraQCAC"
-        bigint_unsigned MaChiTietKiemKe FK "-> ChiTietPhieuKiemKe"
-        bigint_unsigned MaXuong FK "-> Xuong"
-        bigint_unsigned MaNguoiTao FK "-> NguoiDung"
-        varchar(30) HanhDong "Hành động / thao tác"
-        decimal(18,3) SoLuong "Số lượng"
-        text LyDo "Lý do"
-        text GhiChuXuLy "Ghi chú phương án xử lý"
-        varchar(30) TrangThai "Trạng thái của bản ghi"
-        bigint_unsigned MaNguoiDuyet FK "-> NguoiDung"
-        datetime(6) NgayDuyet "Thời điểm duyệt"
-        text LyDoTuChoi "Lý do từ chối"
-        datetime(6) NgayApDung "Thời điểm áp dụng"
-        int PhienBan "Số phiên bản, tăng mỗi lần sửa để chống ghi đè đồng thời"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class BanDeXuatXuLyNgoaiLe {
+        MaBanGhi PK
+        Ma
+        Kieu
+        MaChiTietKiemTraChatLuong FK
+        MaChiTietKiemKe FK
+        MaXuong FK
+        MaNguoiTao FK
+        HanhDong
+        SoLuong
+        LyDo
+        GhiChuXuLy
+        TrangThai
+        MaNguoiDuyet FK
+        NgayDuyet
+        LyDoTuChoi
+        NgayApDung
+        PhienBan
+        NgayTao
+        NgayCapNhat
     }
-    KetQuaXuLyNgoaiLe {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaDeXuatXuLy FK "-> BanDeXuatXuLyNgoaiLe"
-        int PhienBanDeXuat "Phiên bản đề xuất tại lúc xử lý"
-        varchar(20) QuyetDinh "Quyết định (duyệt / từ chối)"
-        bigint_unsigned MaNguoiDuyet FK "-> NguoiDung"
-        text LyDo "Lý do"
-        datetime(6) NgayDuyet "Thời điểm duyệt"
+    class KetQuaXuLyNgoaiLe {
+        MaBanGhi PK
+        MaDeXuatXuLy FK
+        PhienBanDeXuat
+        QuyetDinh
+        MaNguoiDuyet FK
+        LyDo
+        NgayDuyet
     }
-    PhanBoXuLy {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaDeXuatXuLy FK "-> BanDeXuatXuLyNgoaiLe"
-        bigint_unsigned MaViTriKho FK "-> ViTriKho"
-        decimal(18,3) SoLuong "Số lượng"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class PhanBoXuLy {
+        MaBanGhi PK
+        MaDeXuatXuLy FK
+        MaViTriKho FK
+        SoLuong
+        NgayTao
+        NgayCapNhat
     }
-    TaiKiemChatLuong {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaDeXuatXuLy FK "-> BanDeXuatXuLyNgoaiLe"
-        int PhienBanDeXuat "Phiên bản đề xuất tại lúc xử lý"
-        bigint_unsigned MaNguoiKiemTra FK "-> NguoiDung"
-        decimal(18,3) SoLuong "Số lượng"
-        varchar(20) KetLuan "Kết luận"
-        text GhiChu "Ghi chú"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
+    class TaiKiemChatLuong {
+        MaBanGhi PK
+        MaDeXuatXuLy FK
+        PhienBanDeXuat
+        MaNguoiKiemTra FK
+        SoLuong
+        KetLuan
+        GhiChu
+        NgayTao
     }
-    ChiTietKetQuaKiemTraQCAC {
-        bigint_unsigned MaBanGhi PK "Khóa chính, mã định danh bản ghi (tự tăng)"
-        bigint_unsigned MaPhieuKiemTraChatLuong FK "-> KetQuaKiemTraQCAC"
-        bigint_unsigned MaChiTietLo FK, UK "-> ChiTietLo"
-        decimal(18,3) SoLuongKiemTra "Số lượng kiểm tra"
-        decimal(18,3) SoLuongDat "Số lượng đạt"
-        decimal(18,3) SoLuongLoi "Số lượng lỗi"
-        text Loi "Mô tả lỗi"
-        datetime(6) NgayTao "Thời điểm tạo bản ghi"
-        datetime(6) NgayCapNhat "Thời điểm cập nhật gần nhất"
+    class ChiTietKetQuaKiemTraQCAC {
+        MaBanGhi PK
+        MaPhieuKiemTraChatLuong FK
+        MaChiTietLo FK
+        SoLuongKiemTra
+        SoLuongDat
+        SoLuongLoi
+        Loi
+        NgayTao
+        NgayCapNhat
     }
-    DotKiemKe ||--o{ PhieuKiemKe : "MaDotKiemKe"
-    PhieuKiemKe ||--o{ ChiTietPhieuKiemKe : "MaKhoKiemKe"
-    PhieuKiemKe ||--o{ PhanCongKiemKe : "MaKhoKiemKe"
-    PhieuKiemKe ||--o{ PhanCongKetLuanKiemKe : "MaPhieuKiemKe"
-    ChiTietPhieuKiemKe |o--o{ BanDeXuatXuLyNgoaiLe : "MaChiTietKiemKe"
-    ChiTietKetQuaKiemTraQCAC |o--o{ BanDeXuatXuLyNgoaiLe : "MaChiTietKiemTraChatLuong"
-    BanDeXuatXuLyNgoaiLe ||--o{ KetQuaXuLyNgoaiLe : "MaDeXuatXuLy"
-    BanDeXuatXuLyNgoaiLe ||--o{ PhanBoXuLy : "MaDeXuatXuLy"
-    BanDeXuatXuLyNgoaiLe ||--o{ TaiKiemChatLuong : "MaDeXuatXuLy"
+    DotKiemKe "1" <-- "n" PhieuKiemKe : MaDotKiemKe
+    PhieuKiemKe "1" <-- "n" ChiTietPhieuKiemKe : MaKhoKiemKe
+    PhieuKiemKe "1" <-- "n" PhanCongKiemKe : MaKhoKiemKe
+    PhieuKiemKe "1" <-- "n" PhanCongKetLuanKiemKe : MaPhieuKiemKe
+    ChiTietPhieuKiemKe "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaChiTietKiemKe
+    ChiTietKetQuaKiemTraQCAC "1" <-- "n" BanDeXuatXuLyNgoaiLe : MaChiTietKiemTraChatLuong
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" KetQuaXuLyNgoaiLe : MaDeXuatXuLy
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" PhanBoXuLy : MaDeXuatXuLy
+    BanDeXuatXuLyNgoaiLe "1" <-- "n" TaiKiemChatLuong : MaDeXuatXuLy
 ```
 
 ## 11. Danh sách bảng
 
-| STT | Bảng | Mô tả | Số cột |
-|---:|---|---|---:|
-| 1 | `BanBaoCaoSanXuat` | Báo cáo sản xuất / báo cáo thành phẩm do chủ xưởng lập theo kế hoạch sản xuất | 18 |
-| 2 | `BanDeXuatXuLyNgoaiLe` | Đề xuất xử lý ngoại lệ (hàng lỗi QC, chênh lệch kiểm kê) chờ Ban giám đốc phê duyệt | 19 |
-| 3 | `BienDongKho` | Sổ biến động tồn kho: mỗi lần tăng/giảm số lượng của một lô tại một vị trí | 13 |
-| 4 | `BoDemMaNghiepVu` | Bộ đếm số thứ tự dùng để sinh mã chứng từ dễ đọc | 2 |
-| 5 | `BoPhan` | Danh sách bộ phận trong doanh nghiệp | 4 |
-| 6 | `ChiTietBaoCaoSanXuat` | Các dòng mặt hàng (nhu cầu/sử dụng/thành phẩm) trong báo cáo sản xuất | 10 |
-| 7 | `ChiTietDonHang` | Các dòng mặt hàng trong đơn đặt hàng của khách | 8 |
-| 8 | `ChiTietDonMuaHang` | Các dòng nguyên vật liệu trong đơn mua hàng | 10 |
-| 9 | `ChiTietKeHoachMuaBan` | Các dòng mặt hàng trong kế hoạch mua / bán | 8 |
-| 10 | `ChiTietKeHoachSanXuat` | Các dòng thành phẩm và nguyên vật liệu cần cho kế hoạch sản xuất | 12 |
-| 11 | `ChiTietKetQuaKiemTraQCAC` | Kết quả kiểm tra QC/AC theo từng lô: số kiểm, số đạt, số lỗi | 9 |
-| 12 | `ChiTietLo` | Lô hàng cụ thể của một mặt hàng (ngày sản xuất, hạn dùng, trạng thái QC) | 14 |
-| 13 | `ChiTietLoBaoCaoSanXuat` | Liên kết báo cáo thành phẩm với các lô thành phẩm được tạo ra | 7 |
-| 14 | `ChiTietLoTraVe` | Các dòng lô hàng khách trả về hoặc trả nhà cung cấp | 10 |
-| 15 | `ChiTietPhieuKho` | Các dòng của phiếu nhập/xuất kho: lô, vị trí, số lượng thực ghi | 12 |
-| 16 | `ChiTietPhieuKiemKe` | Các dòng kiểm đếm: số lượng hệ thống và số lượng thực tế theo lô, vị trí | 14 |
-| 17 | `ChiTietPhieuYeuCauNhapXuat` | Các dòng mặt hàng trong yêu cầu nhập/xuất kho | 7 |
-| 18 | `ChungTuBuQC` | Chứng từ điều chỉnh (bù) kết quả QC, lưu dữ liệu trước và sau khi sửa | 8 |
-| 19 | `CongViec` | Công việc được giao (nhập kho, xuất kho, kiểm kê, kiểm tra lô...) | 17 |
-| 20 | `DonHang` | Đơn đặt hàng của khách hàng | 21 |
-| 21 | `DonMuaHang` | Đơn mua nguyên vật liệu gửi nhà cung cấp | 14 |
-| 22 | `DonViTinh` | Danh mục đơn vị tính (cái, kg, hộp...) | 5 |
-| 23 | `DotKiemKe` | Đợt kiểm kê / đợt kiểm tra lô do Ban giám đốc lập, kèm biên bản kết luận | 33 |
-| 24 | `KeHoachMuaBan` | Kế hoạch mua nguyên vật liệu hoặc kế hoạch bán (giao hàng cho khách) | 22 |
-| 25 | `KeHoachSanXuat` | Kế hoạch sản xuất giao cho xưởng | 13 |
-| 26 | `KetQuaKiemTraQCAC` | Phiếu kết quả kiểm tra chất lượng QC/AC | 10 |
-| 27 | `KetQuaXuLyNgoaiLe` | Lịch sử quyết định phê duyệt / từ chối đề xuất xử lý ngoại lệ | 7 |
-| 28 | `KhachHang` | Thông tin khách hàng gắn với tài khoản người dùng | 9 |
-| 29 | `Kho` | Danh mục kho (kho nguyên vật liệu, kho thành phẩm, kho cách ly...) | 9 |
-| 30 | `LanThuDangNhap` | Đếm số lần đăng nhập sai trong một khoảng thời gian để khóa tạm | 3 |
-| 31 | `LichSuCSDL` | Lịch sử các tệp cập nhật cấu trúc CSDL đã áp dụng | 3 |
-| 32 | `LichSuDoiMa` | Lịch sử đổi mã chứng từ sang dạng dễ đọc | 5 |
-| 33 | `LoHang` | Nhóm lô hàng (lô nhập, lô trả về) và trạng thái xử lý trả hàng | 12 |
-| 34 | `LoLichKiemTra` | Các lô thuộc một đợt kiểm tra và số đếm thực tế | 8 |
-| 35 | `LoaiHang` | Danh mục kho (nhóm nguyên vật liệu / thành phẩm) | 10 |
-| 36 | `MatHang` | Mặt hàng: nguyên vật liệu, thành phẩm, hàng mẫu | 15 |
-| 37 | `NguoiDung` | Tài khoản đăng nhập hệ thống | 13 |
-| 38 | `NguoiDungVaiTro` | Gán vai trò (quyền) cho tài khoản | 5 |
-| 39 | `NguoiDungXuong` | Gán chủ xưởng / người dùng với xưởng phụ trách | 5 |
-| 40 | `NguyenVatLieu` | Thông tin riêng của mặt hàng loại nguyên vật liệu | 3 |
-| 41 | `NhaCungCap` | Danh mục nhà cung cấp | 10 |
-| 42 | `NhanVien` | Thông tin nhân viên nội bộ gắn với tài khoản | 4 |
-| 43 | `NhatKyHeThong` | Nhật ký thao tác trên hệ thống (ai, làm gì, dữ liệu trước/sau) | 10 |
-| 44 | `PhanBoXuLy` | Phân bổ số lượng xử lý ngoại lệ theo từng vị trí kho | 6 |
-| 45 | `PhanCongCongViec` | Người được phân công thực hiện công việc | 5 |
-| 46 | `PhanCongKetLuanKiemKe` | Người được chọn lập biên bản kết luận kiểm kê | 3 |
-| 47 | `PhanCongKho` | Phân công nhân viên kho lấy/cất hàng theo lô và vị trí cho yêu cầu nhập/xuất | 12 |
-| 48 | `PhanCongKiemKe` | Nhân viên được phân công kiểm đếm một kho trong đợt kiểm kê | 5 |
-| 49 | `PhanCongLichKiemTra` | Nhân viên được phân công cho một đợt kiểm tra lô | 5 |
-| 50 | `PhienDangNhap` | Phiên đăng nhập đang hoạt động | 3 |
-| 51 | `PhieuKho` | Phiếu nhập kho / xuất kho đã ghi sổ | 14 |
-| 52 | `PhieuKiemKe` | Phiếu kiểm kê của một kho trong đợt kiểm kê | 13 |
-| 53 | `PhieuYeuCauNhapXuat` | Yêu cầu nhập/xuất kho do chủ xưởng lập | 20 |
-| 54 | `TaiKiemChatLuong` | Kết quả tái kiểm chất lượng cho đề xuất xử lý ngoại lệ | 8 |
-| 55 | `ThanhPham` | Thông tin riêng của mặt hàng loại thành phẩm | 2 |
-| 56 | `ThongBao` | Thông báo gửi đến người dùng | 10 |
-| 57 | `ThucKiemKeHoachMua` | Số đếm và kết quả QC thực tế khi nhận hàng theo kế hoạch mua | 15 |
-| 58 | `TonKho` | Tồn kho hiện tại theo lô, vị trí và nhóm chất lượng | 8 |
-| 59 | `VaiTro` | Danh mục vai trò (khách hàng, quản lý kho, giám đốc...) | 5 |
-| 60 | `ViTriKho` | Vị trí lưu trữ (kệ, ô) trong kho | 10 |
-| 61 | `Xuong` | Danh mục xưởng sản xuất | 7 |
-| 62 | `YeuCauChongLap` | Lưu yêu cầu đã xử lý để chống gửi trùng (Idempotency-Key) | 10 |
+| STT | Bảng | Mô tả |
+|---:|---|---|
+| 1 | BanBaoCaoSanXuat | Báo cáo sản xuất / báo cáo thành phẩm do chủ xưởng lập theo kế hoạch sản xuất |
+| 2 | BanDeXuatXuLyNgoaiLe | Đề xuất xử lý ngoại lệ (hàng lỗi QC, chênh lệch kiểm kê) chờ Ban giám đốc phê duyệt |
+| 3 | BienDongKho | Sổ biến động tồn kho: mỗi lần tăng/giảm số lượng của một lô tại một vị trí |
+| 4 | BoDemMaNghiepVu | Bộ đếm số thứ tự dùng để sinh mã chứng từ dễ đọc |
+| 5 | BoPhan | Danh sách bộ phận trong doanh nghiệp |
+| 6 | ChiTietBaoCaoSanXuat | Các dòng mặt hàng (nhu cầu/sử dụng/thành phẩm) trong báo cáo sản xuất |
+| 7 | ChiTietDonHang | Các dòng mặt hàng trong đơn đặt hàng của khách |
+| 8 | ChiTietDonMuaHang | Các dòng nguyên vật liệu trong đơn mua hàng |
+| 9 | ChiTietKeHoachMuaBan | Các dòng mặt hàng trong kế hoạch mua / bán |
+| 10 | ChiTietKeHoachSanXuat | Các dòng thành phẩm và nguyên vật liệu cần cho kế hoạch sản xuất |
+| 11 | ChiTietKetQuaKiemTraQCAC | Kết quả kiểm tra QC/AC theo từng lô: số kiểm, số đạt, số lỗi |
+| 12 | ChiTietLo | Lô hàng cụ thể của một mặt hàng (ngày sản xuất, hạn dùng, trạng thái QC) |
+| 13 | ChiTietLoBaoCaoSanXuat | Liên kết báo cáo thành phẩm với các lô thành phẩm được tạo ra |
+| 14 | ChiTietLoTraVe | Các dòng lô hàng khách trả về hoặc trả nhà cung cấp |
+| 15 | ChiTietPhieuKho | Các dòng của phiếu nhập/xuất kho: lô, vị trí, số lượng thực ghi |
+| 16 | ChiTietPhieuKiemKe | Các dòng kiểm đếm: số lượng hệ thống và số lượng thực tế theo lô, vị trí |
+| 17 | ChiTietPhieuYeuCauNhapXuat | Các dòng mặt hàng trong yêu cầu nhập/xuất kho |
+| 18 | ChungTuBuQC | Chứng từ điều chỉnh (bù) kết quả QC, lưu dữ liệu trước và sau khi sửa |
+| 19 | CongViec | Công việc được giao (nhập kho, xuất kho, kiểm kê, kiểm tra lô...) |
+| 20 | DonHang | Đơn đặt hàng của khách hàng |
+| 21 | DonMuaHang | Đơn mua nguyên vật liệu gửi nhà cung cấp |
+| 22 | DonViTinh | Danh mục đơn vị tính (cái, kg, hộp...) |
+| 23 | DotKiemKe | Đợt kiểm kê / đợt kiểm tra lô do Ban giám đốc lập, kèm biên bản kết luận |
+| 24 | KeHoachMuaBan | Kế hoạch mua nguyên vật liệu hoặc kế hoạch bán (giao hàng cho khách) |
+| 25 | KeHoachSanXuat | Kế hoạch sản xuất giao cho xưởng |
+| 26 | KetQuaKiemTraQCAC | Phiếu kết quả kiểm tra chất lượng QC/AC |
+| 27 | KetQuaXuLyNgoaiLe | Lịch sử quyết định phê duyệt / từ chối đề xuất xử lý ngoại lệ |
+| 28 | KhachHang | Thông tin khách hàng gắn với tài khoản người dùng |
+| 29 | Kho | Danh mục kho (kho nguyên vật liệu, kho thành phẩm, kho cách ly...) |
+| 30 | LanThuDangNhap | Đếm số lần đăng nhập sai trong một khoảng thời gian để khóa tạm |
+| 31 | LichSuCSDL | Lịch sử các tệp cập nhật cấu trúc CSDL đã áp dụng |
+| 32 | LichSuDoiMa | Lịch sử đổi mã chứng từ sang dạng dễ đọc |
+| 33 | LoHang | Nhóm lô hàng (lô nhập, lô trả về) và trạng thái xử lý trả hàng |
+| 34 | LoLichKiemTra | Các lô thuộc một đợt kiểm tra và số đếm thực tế |
+| 35 | LoaiHang | Danh mục kho (nhóm nguyên vật liệu / thành phẩm) |
+| 36 | MatHang | Mặt hàng: nguyên vật liệu, thành phẩm, hàng mẫu |
+| 37 | NguoiDung | Tài khoản đăng nhập hệ thống |
+| 38 | NguoiDungVaiTro | Gán vai trò (quyền) cho tài khoản |
+| 39 | NguoiDungXuong | Gán chủ xưởng / người dùng với xưởng phụ trách |
+| 40 | NguyenVatLieu | Thông tin riêng của mặt hàng loại nguyên vật liệu |
+| 41 | NhaCungCap | Danh mục nhà cung cấp |
+| 42 | NhanVien | Thông tin nhân viên nội bộ gắn với tài khoản |
+| 43 | NhatKyHeThong | Nhật ký thao tác trên hệ thống (ai, làm gì, dữ liệu trước/sau) |
+| 44 | PhanBoXuLy | Phân bổ số lượng xử lý ngoại lệ theo từng vị trí kho |
+| 45 | PhanCongCongViec | Người được phân công thực hiện công việc |
+| 46 | PhanCongKetLuanKiemKe | Người được chọn lập biên bản kết luận kiểm kê |
+| 47 | PhanCongKho | Phân công nhân viên kho lấy/cất hàng theo lô và vị trí cho yêu cầu nhập/xuất |
+| 48 | PhanCongKiemKe | Nhân viên được phân công kiểm đếm một kho trong đợt kiểm kê |
+| 49 | PhanCongLichKiemTra | Nhân viên được phân công cho một đợt kiểm tra lô |
+| 50 | PhienDangNhap | Phiên đăng nhập đang hoạt động |
+| 51 | PhieuKho | Phiếu nhập kho / xuất kho đã ghi sổ |
+| 52 | PhieuKiemKe | Phiếu kiểm kê của một kho trong đợt kiểm kê |
+| 53 | PhieuYeuCauNhapXuat | Yêu cầu nhập/xuất kho do chủ xưởng lập |
+| 54 | TaiKiemChatLuong | Kết quả tái kiểm chất lượng cho đề xuất xử lý ngoại lệ |
+| 55 | ThanhPham | Thông tin riêng của mặt hàng loại thành phẩm |
+| 56 | ThongBao | Thông báo gửi đến người dùng |
+| 57 | ThucKiemKeHoachMua | Số đếm và kết quả QC thực tế khi nhận hàng theo kế hoạch mua |
+| 58 | TonKho | Tồn kho hiện tại theo lô, vị trí và nhóm chất lượng |
+| 59 | VaiTro | Danh mục vai trò (khách hàng, quản lý kho, giám đốc...) |
+| 60 | ViTriKho | Vị trí lưu trữ (kệ, ô) trong kho |
+| 61 | Xuong | Danh mục xưởng sản xuất |
+| 62 | YeuCauChongLap | Lưu yêu cầu đã xử lý để chống gửi trùng (Idempotency-Key) |
