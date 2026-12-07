@@ -9,3 +9,7 @@ coverage/
 
 # Thông tin kết nối CSDL của container PHP (có mật khẩu)
 docker-php/ket_noi_csdl.env
+
+# File sao lưu trên 100 MB (GitHub không nhận)
+backups/truoc-php-20261128.tar.gz
+backups/pre-refactor-20261118/app-source.zip
