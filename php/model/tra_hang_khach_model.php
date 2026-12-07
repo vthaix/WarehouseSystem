@@ -8,12 +8,16 @@
 
 class TraHangKhachModel extends ModelCoSo
 {
+    // Ô cách ly lấy từ dòng trả đầu tiên: khi lập, mọi dòng của một lô trả dùng chung một ô.
     private const DAU =
         'SELECT h.*,h.TrangThaiTra AS TrangThai,h.PhienBanTra AS PhienBan,' .
-        'w.Ten AS return_warehouse_name,u.HoTen AS return_receiver_name' .
+        'w.Ten AS return_warehouse_name,u.HoTen AS return_receiver_name,' .
+        'vt.Ma AS location_code,vt.Ten AS location_name,vt.TenKhu AS return_zone' .
         ' FROM LoHang h' .
         ' LEFT JOIN Kho w ON w.MaBanGhi=h.MaKhoNhanTra' .
-        ' LEFT JOIN NguoiDung u ON u.MaBanGhi=h.MaNguoiNhanTra';
+        ' LEFT JOIN NguoiDung u ON u.MaBanGhi=h.MaNguoiNhanTra' .
+        ' LEFT JOIN ViTriKho vt ON vt.MaBanGhi=(SELECT MIN(t.MaViTriNhan)' .
+        ' FROM ChiTietLoTraVe t WHERE t.MaLoHang=h.MaBanGhi)';
 
     private static function chuan(array $r): array
     {
@@ -50,7 +54,20 @@ class TraHangKhachModel extends ModelCoSo
                 $thao_tac = ['receiveReturn'];
             }
         }
+        $r['return_location_name'] = self::vi_tri_nhan($r);
+        unset($r['location_code'], $r['location_name'], $r['return_zone']);
         return array_merge(self::chuan($r), ['actions' => $thao_tac]);
+    }
+
+    /** Vị trí nhân viên đưa hàng trả vào: "Kho › Khu › Ô" (giống vị trí phân công nhập/xuất). */
+    private static function vi_tri_nhan(array $r): ?string
+    {
+        $o = ViTriPhanCongModel::ten_o($r);
+        if ($o === '') {
+            return null;
+        }
+        $phan = [$r['return_warehouse_name'] ?? null, ViTriPhanCongModel::ten_khu($r['return_zone']), $o];
+        return implode(' › ', array_filter($phan, 'co_gia_tri'));
     }
 
     private static function pham_vi(array $u, array $r): void

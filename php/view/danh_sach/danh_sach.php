@@ -116,3 +116,4 @@ $nhan = dieu_huong('labels');
         </div>
     </div>
 </div>
+<?php

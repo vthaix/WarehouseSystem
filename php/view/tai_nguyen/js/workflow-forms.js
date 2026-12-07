@@ -813,7 +813,7 @@ actionForm = async function (r, action) {
   }
   if(isMysql && ["receiveReturn","cancelReturn"].includes(action)){
     const receive=action==="receiveReturn";
-    openModal(receive?"Nhận hàng trả vào cách ly":"Hủy hàng trả chưa nhận",formWrap('<div class="span2 notice">'+(receive?"Xác nhận đã nhận đúng lượng ghi trên các dòng trả? Hệ thống tạo phiếu nhập cách ly; QC kiểm tra sau khi nhận.":"Hủy đề nghị trả chưa nhận và giải phóng lượng được trả trên phiếu giao gốc?")+'</div>'));
+    openModal(receive?"Nhận hàng trả vào cách ly":"Hủy hàng trả chưa nhận",formWrap('<div class="span2 notice">'+(receive?(r.return_location_name?"<strong>Nhận vào: "+esc(r.return_location_name)+"</strong><br>":"")+"Xác nhận đã nhận đúng lượng ghi trên các dòng trả? Hệ thống tạo phiếu nhập cách ly; QC kiểm tra sau khi nhận.":"Hủy đề nghị trả chưa nhận và giải phóng lượng được trả trên phiếu giao gốc?")+'</div>'));
     bindForm(()=>({version:r.version}),"customer-returns/"+r.id+"/"+(receive?"receive":"cancel"),"POST");return;
   }
   if (isMysql && action === "apply") {

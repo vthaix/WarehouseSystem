@@ -344,7 +344,7 @@ function columnsFor(n) {
   if(n==='exception-proposals')return [['code','Mã ngoại lệ'],['type','Nguồn'],['reason','Vấn đề cần xử lý'],['status','Trạng thái']];
   if(n==='categories')return [['image_path','Ảnh'],['code','Mã'],['name','Tên'],['is_active','Hoạt động']];
   if(n==='production-reports')return [['code','Mã báo cáo'],['production_plan_code','Kế hoạch'],['report_purpose','Mục đích'],['progress_percentage','Tiến độ (%)'],['status','Trạng thái']];
-  if(n === "customer-returns")return [["code","Mã hàng trả"],["return_warehouse_name","Kho nhận"],["return_receiver_name","Nhân viên nhận"],["status","Trạng thái"],["created_at","Ngày lập"]];
+  if(n === "customer-returns")return [["code","Mã hàng trả"],["return_warehouse_name","Kho nhận"],["return_receiver_name","Nhân viên nhận"],["return_location_name","Vị trí nhận"],["status","Trạng thái"],["created_at","Ngày lập"]];
   if (n === "items")
     return [
       ["code", "Mã hàng"],
@@ -489,6 +489,7 @@ async function showDetail(row) {
     if (
       [
         'warehouse-inbound','warehouse-outbound',
+        "customer-returns",
         "customer-orders",
         "production-plans",
         "business-plans",

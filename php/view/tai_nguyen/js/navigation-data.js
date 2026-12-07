@@ -635,6 +635,7 @@ const warehouseNavigation = {
     "production_plan_code": "Mã kế hoạch sản xuất",
     "return_warehouse_name": "Kho nhận",
     "return_receiver_name": "Nhân viên nhận",
+    "return_location_name": "Vị trí nhận",
     "total_amount": "Tổng tiền",
     "quality_bucket": "Nhóm chất lượng",
     "location_id": "Vị trí"
