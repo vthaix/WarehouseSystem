@@ -16,7 +16,6 @@ $nhan = dieu_huong('labels');
         CSV</a><?php elseif (!$canCreate && str_starts_with($current, 'reports/')): ?><a class="button" id="export"
         href="/api/v1/<?= e($current) ?>/export?<?= e(tham_so_url(array_merge($loc_xuat, ['format' => 'csv'], !empty($meta['as_of']) ? ['as_of' => $meta['as_of']] : []))) ?>">↗
         Xuất CSV</a><?php endif ?>
-    <?php // Nút "Xóa dữ liệu test" chỉ nằm ở trang Quản lý tài khoản của quản trị hệ thống. ?>
     <?php if ($current === 'accounts' && $xoa_du_lieu_test && in_array('ADMIN', $user['roles'], true)): ?>
     <button class="button danger" id="reset-test-data" type="button">Xóa dữ liệu test</button>
     <?php endif ?>
