@@ -244,7 +244,7 @@ class DonHangModel extends ModelCoSo
                     ' FROM MatHang' .
                     ' WHERE MaBanGhi IN (' .
                     self::dau_hoi($ma_hang) .
-                    ') FOR SHARE',
+                    ') LOCK IN SHARE MODE',
                 $ma_hang
             )
             as $h

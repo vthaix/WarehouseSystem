@@ -45,9 +45,34 @@ class ControllerCoSo
             self::bao_loi($loi->trang_thai, $loi->ma, $loi->getMessage(), $loi->cac_truong);
         } catch (Throwable $loi) {
             error_log('[' . ma_yeu_cau() . '] ' . $loi);
+            self::ghi_nhat_ky_loi($loi);
             self::bao_loi(500, 'INTERNAL_ERROR', 'Có lỗi hệ thống. Vui lòng thử lại.');
         } finally {
             self::nha_khoa_chong_lap();
+        }
+    }
+
+    /**
+     * Ghi lỗi hệ thống vào du_lieu/nhat_ky_loi.txt (thư mục du_lieu bị .htaccess chặn truy cập từ web).
+     * Dùng khi host không cho xem nhật ký lỗi của PHP (ví dụ InfinityFree): mở tệp bằng File Manager để đọc.
+     * Tệp quá 500 KB thì chỉ giữ nửa sau. Ghi lỗi mà hỏng thì bỏ qua, không làm lỗi thêm.
+     */
+    private static function ghi_nhat_ky_loi(Throwable $loi): void
+    {
+        try {
+            $tep = __DIR__ . '/../du_lieu/nhat_ky_loi.txt';
+            if (is_file($tep) && filesize($tep) > 500000) {
+                file_put_contents($tep, substr((string) file_get_contents($tep), -250000));
+            }
+            $dong =
+                gmdate('Y-m-d H:i:s') . ' UTC [' . ma_yeu_cau() . '] ' .
+                self::$phuong_thuc . ' ' . self::$duong_dan .
+                ' (người dùng: ' . (self::$nguoi_dung['username'] ?? 'chưa đăng nhập') . ")\n" .
+                get_class($loi) . ': ' . $loi->getMessage() . "\n" .
+                '  tại ' . $loi->getFile() . ':' . $loi->getLine() . "\n" .
+                implode("\n", array_slice(explode("\n", $loi->getTraceAsString()), 0, 8)) . "\n\n";
+            file_put_contents($tep, $dong, FILE_APPEND | LOCK_EX);
+        } catch (Throwable) {
         }
     }
 

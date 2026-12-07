@@ -19,10 +19,6 @@
         <a class="button small" href="/notifications" data-nav="notifications" aria-label="Thông báo">♧</a>
         <span class="avatar"><?= e(mb_substr($user['full_name'], 0, 1)) ?></span>
         <div class="profile-text"><?= e($user['full_name']) ?><small><?= e($ten_vai_tro) ?></small></div>
-        <?php if ($xoa_du_lieu_test): ?>
-        <button class="button small danger" id="reset-test-data" type="button">Xóa dữ liệu test</button>
-        <?php endif ?>
-
         <form action="/logout" method="post">
             <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
             <button class="button small" id="logout">Đăng xuất</button>

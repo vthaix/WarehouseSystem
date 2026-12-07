@@ -1,13 +1,11 @@
 <?php
-// =============================================================================
-// NÚT "XÓA DỮ LIỆU TEST": khôi phục bộ dữ liệu mặc định cho toàn hệ thống, rồi đăng xuất người bấm.
-// =============================================================================
-
 class DuLieuTestController extends ControllerCoSo
 {
     public static function dat_lai(): void
     {
         loi(!cau_hinh('xoa_du_lieu_test'), 'NOT_FOUND', 'Chức năng test đã tắt.', 404);
+        // Chỉ quản trị hệ thống (ADMIN) được xóa dữ liệu test; vai trò khác gọi API thẳng cũng bị chặn.
+        kiem_vai_tro(self::$nguoi_dung, ['ADMIN']);
         chi_cac_truong(self::$du_lieu, ['confirmation']);
         loi(
             (self::$du_lieu['confirmation'] ?? null) !== 'XOA DU LIEU TEST',

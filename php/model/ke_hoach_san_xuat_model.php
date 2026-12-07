@@ -373,7 +373,7 @@ class KeHoachSanXuatModel extends ModelCoSo
             self::tat_ca(
                 'SELECT MaBanGhi,Loai,ConHoatDong FROM MatHang WHERE MaBanGhi IN (' .
                     self::dau_hoi($da_co) .
-                    ') FOR SHARE',
+                    ') LOCK IN SHARE MODE',
                 $da_co
             )
             as $h
