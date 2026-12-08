@@ -25,7 +25,7 @@
   bindForm(()=>({version:data.version,kind,lines:[...document.querySelectorAll('[data-plan-line]')].map(row=>({purchase_order_line_id:row.dataset.planLine,...Object.fromEntries([...row.querySelectorAll('[data-check-key]')].map(el=>[el.dataset.checkKey,el.value]))}))}),'quality-campaigns/'+data.id+'/purchase-check'+(editing?'/edit':''));
  }
  async function panel(){
-  if(!['qc-inspections','inspection-counts','lots'].includes(current))return;
+  if(!['qc-inspections','lots'].includes(current))return;
   const resource=current,version=++panelVersion,rows=await planSources(resource);if(current!==resource||version!==panelVersion)return;
   let section=document.querySelector('#purchase-plan-checks');if(section)section.remove();if(!rows.length)return;section=document.createElement('section');section.id='purchase-plan-checks';section.className='purchase-ready';section.innerHTML='<h2>'+(resource==='lots'?'Kết quả kiểm tra chờ tạo lô':resource==='inspection-counts'?'Đợt chờ kiểm kê':'Đợt chờ kiểm tra chất lượng')+'</h2>';
   for(const c of rows){const b=document.createElement('button');b.type='button';b.className='button';b.dataset.pendingResource=has(['WAREHOUSE_MANAGER'])?'purchase-checks':current;b.dataset.pendingId=String(c.id);b.textContent=c.code+' · '+(resource==='lots'?'Chờ tạo lô':(labels[c.status]||c.status));b.onclick=()=>sheet(c).catch(e=>toast(e.message));section.append(b);}document.querySelector('#content').prepend(section);
