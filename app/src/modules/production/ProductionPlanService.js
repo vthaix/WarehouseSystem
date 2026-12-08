@@ -37,7 +37,7 @@ class ProductionPlanService {
       end_date: asDate(row.end_date),
       latest_delivery_date: asDate(row.latest_delivery_date),
       actions:
-        user.roles.includes("PLANNER") && row.status === "DRAFT"
+        user.roles.includes("PLANNER") && ["DRAFT", "REJECTED"].includes(row.status)
           ? ["edit", "cancel"]
           : user.roles.includes("DIRECTOR") && row.status === "DRAFT"
             ? ["review"]
@@ -73,6 +73,7 @@ class ProductionPlanService {
       C.fail(
         ![
           "DRAFT",
+          "REJECTED",
           "APPROVED",
           "IN_PROGRESS",
           "COMPLETED",
@@ -483,7 +484,7 @@ class ProductionPlanService {
       );
       C.fail(!rows.length, "NOT_FOUND", "Không tìm thấy kế hoạch.", 404);
       C.version(rows[0], body.version);
-      C.state(rows[0], ["DRAFT"]);
+      C.state(rows[0], ["DRAFT", "REJECTED"]);
       await connection.execute(
         "UPDATE production_plans SET status='CANCELLED',version=version+1 WHERE id=?",
         [id],
@@ -493,7 +494,7 @@ class ProductionPlanService {
         [
           user.id,
           id,
-          JSON.stringify({ status: "DRAFT" }),
+          JSON.stringify({ status: rows[0].status }),
           JSON.stringify({ status: "CANCELLED" }),
           requestId,
         ],
@@ -566,7 +567,7 @@ class ProductionPlanService {
       );
       const plan = rows[0];
       C.version(plan, body.version);
-      C.state(plan, ["DRAFT"]);
+      C.state(plan, ["DRAFT", "REJECTED"]);
       const workshopId = body.workshop_id || plan.workshop_id;
       const [workshops] = await connection.execute(
         "SELECT id FROM workshops WHERE id=? AND is_active=1",
@@ -650,7 +651,8 @@ class ProductionPlanService {
           );
       }
       await connection.execute(
-        "UPDATE production_plans SET workshop_id=?,start_date=?,end_date=?,note=?,version=version+1 WHERE id=?",
+        // Kế hoạch bị từ chối được sửa xong thì về Nháp để Ban giám đốc duyệt lại; giữ lý do từ chối lần trước.
+        "UPDATE production_plans SET workshop_id=?,start_date=?,end_date=?,note=?,status='DRAFT',version=version+1 WHERE id=?",
         [
           workshopId,
           start,
@@ -773,7 +775,7 @@ class ProductionPlanService {
           remaining.set(key, rest);
         }
         await connection.execute(
-          "UPDATE production_plans SET status='APPROVED',version=version+1 WHERE id=?",
+          "UPDATE production_plans SET status='APPROVED',rejection_reason=NULL,version=version+1 WHERE id=?",
           [id],
         );
         if (orders[0].status === "RECEIVED") {
@@ -803,12 +805,15 @@ class ProductionPlanService {
           ],
         );
       } else {
-        // Return this plan for revision; do not reject its customer order or sibling plans.
-        await connection.execute("UPDATE production_plans SET version=version+1 WHERE id=?", [id]);
+        // Chỉ từ chối kế hoạch này; đơn hàng và các kế hoạch khác của đơn giữ nguyên.
+        await connection.execute(
+          "UPDATE production_plans SET status='REJECTED',rejection_reason=?,version=version+1 WHERE id=?",
+          [body.reason, id],
+        );
       }
       await connection.execute(
         "INSERT INTO notifications (user_id,subject,body,resource_type,resource_id,business_key) VALUES (?,?,?,'production-plans',?,?) ON DUPLICATE KEY UPDATE id=notifications.id",
-        [plan.created_by, `KHSX ${plan.code}: ${body.decision === 'APPROVE' ? 'đã duyệt' : 'cần chỉnh sửa'}`,
+        [plan.created_by, `KHSX ${plan.code}: ${body.decision === 'APPROVE' ? 'đã duyệt' : 'bị từ chối'}`,
           body.reason || 'Kế hoạch đã được phê duyệt.', id, `plan-${id}-review-${plan.version}-${body.decision}`],
       );
       await connection.execute(
