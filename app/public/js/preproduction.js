@@ -110,7 +110,7 @@
     const box = document.createElement("div");
     box.className = "span2 report-images";
     box.innerHTML =
-      '<label>Ảnh mô tả (PNG/JPEG/WebP, tối đa 5 MB/ảnh, 6 ảnh)</label><input type="file" id="report-image-input" accept="image/png,image/jpeg,image/webp" multiple><p>Có thể dán ảnh từ clipboard vào ô mô tả. Ảnh chỉ được xem bởi người có quyền xem báo cáo.</p><div class="report-image-previews"></div>' +
+      '<label>Ảnh mô tả (PNG/JPEG/WebP, tối đa 5 MB/ảnh, 6 ảnh)</label><div class="report-image-pick"><input type="file" id="report-image-input" accept="image/png,image/jpeg,image/webp" multiple> <button type="button" class="button small" id="report-image-paste">Dán ảnh</button></div><p>Chụp màn hình hoặc sao chép ảnh rồi bấm <b>Dán ảnh</b> (hoặc nhấn Ctrl+V trong ô mô tả). Ảnh chỉ được xem bởi người có quyền xem báo cáo.</p><div class="report-image-previews"></div>' +
       (comparison
         ? '<button type="button" class="button" id="capture-comparison">Chụp bảng đối chiếu vào mô tả</button>'
         : "");
@@ -188,6 +188,13 @@
     }
     box.querySelector("input").onchange = (e) => {
       for (const f of e.target.files) file(f);
+    };
+    box.querySelector("#report-image-paste").onclick = async () => {
+      try {
+        (await window.readClipboardImages()).forEach(file);
+      } catch (e) {
+        toast(e.message);
+      }
     };
     area.addEventListener("paste", (e) => {
       const files = [...(e.clipboardData?.items || [])]

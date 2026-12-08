@@ -155,8 +155,9 @@
       html: `<div class="field span2 item-photo-editor"><label for="image-file">${esc(label)}</label>
         <input id="image-file" type="file" accept="${IMAGE_TYPES.join(",")}">
         <div class="item-photo-preview" id="image-preview">${keptPath ? `<img src="${esc(keptPath)}" alt="${esc(label)}">` : ""}</div>
+        <button type="button" class="button small" id="image-paste">Dán ảnh</button>
         <button type="button" class="button small" id="image-remove">Bỏ ảnh</button>
-        <span class="hint">PNG, JPEG hoặc WebP, tối đa 5 MB. Ảnh không bắt buộc.</span></div>`,
+        <span class="hint">PNG, JPEG hoặc WebP, tối đa 5 MB. Chụp màn hình hoặc sao chép ảnh rồi bấm Dán ảnh. Ảnh không bắt buộc.</span></div>`,
       mount() {
         const input = document.querySelector("#image-file");
         const preview = document.querySelector("#image-preview");
@@ -168,7 +169,20 @@
             toast("Ảnh không được chấp nhận. Chọn PNG, JPEG hoặc WebP tối đa 5 MB.");
             return;
           }
-          preview.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Ảnh đang chọn">`;
+          readAsDataUrl(file).then((src) => {
+            if (input.files[0] === file) preview.innerHTML = `<img src="${src}" alt="Ảnh đang chọn">`;
+          });
+        };
+        document.querySelector("#image-paste").onclick = async () => {
+          try {
+            const [file] = await window.readClipboardImages();
+            const picked = new DataTransfer();
+            picked.items.add(file);
+            input.files = picked.files;
+            input.onchange();
+          } catch (error) {
+            toast(error.message);
+          }
         };
         document.querySelector("#image-remove").onclick = () => {
           input.value = "";
