@@ -34,6 +34,13 @@ Muốn test test case nào, xem bảng tra **[app/docs/DU_LIEU_TEST_MAC_DINH.md]
 
 Không có Docker thì có thể chép nội dung thư mục `php/` vào `htdocs` của XAMPP. Khi đó sửa thông tin CSDL trực tiếp trong `php/config/cau_hinh.php`, cách làm giống lúc đưa lên InfinityFree (mục 8).
 
+warehouse-mono-app-1	App Express	http://localhost:3000
+
+warehouse-mono-mysql-1	MySQL 8.4 trong container, CSDL 
+warehouse_db	chỉ trong Docker
+
+warehouse-mono-adminer-1	Xem CSDL	http://localhost:8080 (server mysql, user warehouse, mk warehouse123)
+
 ---
 
 ## 2. Bức tranh tổng thể: một thao tác đi qua những đâu

@@ -48,6 +48,7 @@ services:
     volumes:
       - mono_mysql_data:/var/lib/mysql
       - mono_mysql_secrets:/run/warehouse-mysql-secrets:ro
+      - ./database/init:/docker-entrypoint-initdb.d:ro
     depends_on:
       setup:
         condition: service_completed_successfully

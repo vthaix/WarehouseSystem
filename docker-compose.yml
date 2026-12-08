@@ -2,4 +2,4 @@
 #   docker compose up -d --build   → http://localhost:3320
 name: warehouse
 include:
-  - docker-php/docker-compose.yml
+  - app/docker-compose.yml

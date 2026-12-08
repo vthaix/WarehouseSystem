@@ -40,6 +40,10 @@ class ControllerCoSo
             Phien::bat_dau();
             Phien::don_dep();
             self::nap_nguoi_dung();
+            // Đợt kiểm kê đã tới giờ mà Ban giám đốc chưa bấm "Bắt đầu" thì tự bắt đầu.
+            if (self::$nguoi_dung) {
+                TuBatDauDotModel::kiem_tra();
+            }
             self::chon_tuyen();
         } catch (LoiNghiepVu $loi) {
             self::bao_loi($loi->trang_thai, $loi->ma, $loi->getMessage(), $loi->cac_truong);

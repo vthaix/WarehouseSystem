@@ -29,7 +29,7 @@
     <script src="/js/minute-exception-forms.js" defer></script>
     <script src="/js/stock-request-workflow.js" defer></script>
     <script src="/js/inspection-workflow.js" defer></script>
-    <script src="/js/warehouse-count-assignments.js" defer></script>
+    <?php // Ẩn khung "Kho được phân công kiểm đếm" (kiểm kê cả kho không có trong danh sách UC). ?>
     <script src="/js/quality-problems.js" defer></script>
     <script src="/js/function-badges.js" defer></script>
     <script src="/js/preproduction.js" defer></script>

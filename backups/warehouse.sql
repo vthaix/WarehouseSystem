@@ -2298,3 +2298,11 @@ CREATE TABLE `YeuCauChongLap` (
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-11-30 17:04:39
+ALTER TABLE `KeHoachSanXuat`
+  ADD COLUMN `LyDoTuChoi` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `MaBienBanBu`;
+
+ALTER TABLE `KeHoachSanXuat` DROP CONSTRAINT `KeHoachSanXuat_chk_2`;
+
+ALTER TABLE `KeHoachSanXuat`
+  ADD CONSTRAINT `KeHoachSanXuat_chk_2`
+  CHECK (`TrangThai` IN ('DRAFT','REJECTED','APPROVED','IN_PROGRESS','COMPLETED','CANCELLED'));
