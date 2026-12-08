@@ -1,6 +1,7 @@
 const C = require("../../services/domain/core");
 const { readInput } = require("./catalog-input");
 const store = require("./catalog-store");
+const { findActiveUsage } = require("./uc07-mat-hang");
 
 async function addCategory(pool, user, body, requestId) {
   const category = readInput("categories", body, "create");
@@ -21,6 +22,9 @@ async function editCategory(pool, user, id, body, requestId) {
   await store.transaction(pool, async (db) => {
     const current = await store.lockRow(db, "categories", id);
     C.version(current, body.version);
+    const activeIn = await findActiveUsage(db, "category_id", id);
+    C.fail(activeIn.length, "IN_USE",
+      `Không sửa được danh mục vì có mặt hàng đang nằm trong ${activeIn.join(", ")} chưa hoàn tất. Thông tin cũ được giữ nguyên.`, 409);
     await checkGroupChange(db, id, changes.LoaiDanhMuc);
     await store.checkNameFree(db, "categories", changes.name, id);
     await store.updateRow(db, "categories", id, changes);

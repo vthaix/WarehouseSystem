@@ -12,6 +12,14 @@ const ITEM_USAGE = [
   ["report_details", "báo cáo sản xuất"],
 ];
 
+const ACTIVE_USAGE = [
+  ["production_plan_lines", "production_plans", "production_plan_id", ["DRAFT", "REJECTED", "APPROVED", "IN_PROGRESS"], "kế hoạch sản xuất"],
+  ["customer_order_lines", "customer_orders", "customer_order_id", ["SUBMITTED", "RECEIVED", "APPROVED", "IN_PROGRESS"], "đơn hàng"],
+  ["stock_request_lines", "stock_requests", "stock_request_id", ["PENDING", "PARTIALLY_FULFILLED"], "yêu cầu nhập xuất"],
+  ["purchase_order_lines", "purchase_orders", "purchase_order_id", ["PENDING", "PARTIALLY_RECEIVED"], "đơn mua hàng"],
+  ["business_plan_lines", "business_plans", "business_plan_id", ["PENDING_APPROVAL", "APPROVED", "IN_PROGRESS"], "kế hoạch mua bán"],
+];
+
 async function addItem(pool, user, body, requestId) {
   const item = readInput("items", body, "create");
   item.is_active ??= 1;
@@ -40,6 +48,9 @@ async function editItem(pool, user, id, body, requestId) {
   await store.transaction(pool, async (db) => {
     const current = await store.lockRow(db, "items", id);
     C.version(current, body.version);
+    const activeIn = await findActiveUsage(db, "id", id);
+    C.fail(activeIn.length, "IN_USE",
+      `Không sửa được mặt hàng vì đang nằm trong ${activeIn.join(", ")} chưa hoàn tất. Thông tin cũ được giữ nguyên.`, 409);
     checkSampleFlags(current.kind, { ...current, ...changes });
     await checkCategoryAndUnitChange(db, current, changes);
     await checkCategory(db, changes.category_id, current.kind);
@@ -100,6 +111,18 @@ async function findUsage(db, itemId) {
   return usedIn;
 }
 
+async function findActiveUsage(db, itemColumn, value) {
+  const usedIn = [];
+  for (const [lineTable, documentTable, documentColumn, statuses, label] of ACTIVE_USAGE) {
+    const [[row]] = await db.execute(
+      `SELECT 1 AS used FROM ${lineTable} l JOIN ${documentTable} d ON d.id=l.${documentColumn} JOIN items i ON i.id=l.item_id
+       WHERE i.${itemColumn}=? AND d.status IN (${statuses.map(() => "?").join(",")}) LIMIT 1`,
+      [value, ...statuses]);
+    if (row) usedIn.push(label);
+  }
+  return usedIn;
+}
+
 function takeOwnFields(item) {
   const ownFields = {};
   for (const field of ["material_quality_standard", "default_shelf_life_days"]) {
@@ -121,4 +144,4 @@ async function saveOwnFields(db, itemId, kind, fields) {
     await db.execute("UPDATE ThanhPham SET HanSuDungMacDinhNgay=? WHERE MaMatHang=?", [fields.default_shelf_life_days, itemId]);
 }
 
-module.exports = { addItem, editItem, deleteItem };
+module.exports = { addItem, editItem, deleteItem, findActiveUsage };
