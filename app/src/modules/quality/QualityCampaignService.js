@@ -24,6 +24,9 @@ class QualityCampaignService {
     const sourceMode=row.MaKeHoachMuaQC?'PURCHASE_PLAN':row.MaKeHoachSanXuatQC?'PRODUCTION_PLAN':'ACTUAL';
     const sourceId=row.MaKeHoachMuaQC||row.MaKeHoachSanXuatQC;
     const planned=sourceId?await Sources.source(connection,sourceMode,sourceId):null;
+    // Sửa đợt kiểm tra lô = sửa công việc LOT_INSPECTION đi kèm, cùng điều kiện với Quản lý công việc.
+    const [[task]] = await connection.execute("SELECT id,status FROM tasks WHERE stocktake_id=? AND task_type='LOT_INSPECTION' AND stock_request_id IS NULL ORDER BY id DESC LIMIT 1", [row.id]);
+    const editable = user.roles.includes("DIRECTOR") && row.status === "PLANNED" && task?.status === "PLANNED";
     return {
       ...row, id: String(row.id), created_by: String(row.created_by), assignee_ids,
       assigned_minute_author:assignee_ids.includes(String(user.id))&&String(row.NguoiLapBienBanDuocChon)===String(user.id),
@@ -31,7 +34,8 @@ class QualityCampaignService {
       source_mode:sourceMode,source_plan_id:sourceId?String(sourceId):null,source_code:planned?.code||null,expected_date:planned?.expected_date||null,
       lot_ids: lotRows.map((lot) => String(lot.lot_id)),
       planned_date: row.planned_date instanceof Date ? row.planned_date.toISOString().slice(0, 10) : row.planned_date,
-      actions: user.roles.includes("DIRECTOR") && row.status === "PLANNED" ? [...(sourceId?['bindLots']:[]),...((lotRows.length||sourceMode==='PURCHASE_PLAN')?['start']:[])] : user.roles.includes("DIRECTOR") && row.status === "COMPLETED" ? ["close"] : [],
+      task_id: task ? String(task.id) : null,
+      actions: user.roles.includes("DIRECTOR") && row.status === "PLANNED" ? [...(editable?['edit']:[]),...(sourceId?['bindLots']:[]),...((lotRows.length||sourceMode==='PURCHASE_PLAN')?['start']:[])] : user.roles.includes("DIRECTOR") && row.status === "COMPLETED" ? ["close"] : [],
     };
   }
 

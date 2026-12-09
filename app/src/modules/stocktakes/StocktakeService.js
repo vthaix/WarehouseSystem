@@ -66,22 +66,28 @@ class StocktakeService {
       params,
     );
     const [rows] = await this.pool.execute(
-      "SELECT s.* FROM stocktakes s" +
+      "SELECT s.*,(SELECT CONCAT(t.id,':',t.status) FROM tasks t WHERE t.stocktake_id=s.id AND t.task_type='LOT_INSPECTION' AND t.stock_request_id IS NULL ORDER BY t.id DESC LIMIT 1) AS lot_task FROM stocktakes s" +
         filter +
         " ORDER BY s.id DESC LIMIT ? OFFSET ?",
       [...params, String(p.per_page), String(p.offset)],
     );
     return {
-      data: rows.map((r) => ({
+      data: rows.map(({ lot_task, ...r }) => {
+        // Đợt kiểm tra lô sửa qua công việc LOT_INSPECTION đi kèm (giống trang chi tiết).
+        const [taskId, taskStatus] = String(lot_task || ":").split(":");
+        const editable = u.roles.includes("DIRECTOR") && r.status === "PLANNED" && taskStatus === "PLANNED";
+        return {
         ...normalize(r),
+        ...(taskId ? { task_id: taskId } : {}),
         actions: u.roles.includes("DIRECTOR")
           ? r.status === "PLANNED"
-            ? ["start"]
+            ? [...(editable ? ["edit"] : []), "start"]
             : ["IN_PROGRESS", "COMPLETED"].includes(r.status)
               ? ["close"]
               : []
           : [],
-      })),
+        };
+      }),
       meta: {
         ...p,
         total: Number(count.total),

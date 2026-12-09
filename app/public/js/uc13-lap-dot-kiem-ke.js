@@ -1,6 +1,55 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const oldCreateForm = createForm;
+  const oldActionForm = actionForm;
+
+  actionForm = async function (record, action) {
+    if (current !== "stocktakes" || action !== "edit" || !record.task_id) return oldActionForm(record, action);
+    try {
+      const task = (await api("tasks/" + record.task_id)).data;
+      if (!task.actions.includes("edit")) throw Error("Đợt kiểm kê này không còn được sửa.");
+      openEditForm(record, task, await options("users"));
+    } catch (error) {
+      openModal("Không thể sửa đợt kiểm kê", errorHTML(error));
+    }
+  };
+
+  function openEditForm(record, task, users) {
+    openModal(
+      "Sửa · " + record.code,
+      formWrap(
+        inputField("title", "text", true, [], task.title) +
+          inputField("start_at", "datetime-local", true, [], localInput(task.start_at)) +
+          inputField("end_at", "datetime-local", true, [], localInput(task.end_at)) +
+          employeePicker(users, task.assignee_ids) +
+          inputField("minute_author_id", "select", true, []) +
+          inputField("description", "textarea", false, [], task.description || ""),
+      ),
+    );
+    $('label[for="f-title"]').textContent = "Tên đợt kiểm kê *";
+    $('label[for="f-minute_author_id"]').textContent = "Nhân viên lập biên bản chung *";
+    $("#f-start_at").onchange = () => { $("#f-end_at").min = $("#f-start_at").value; };
+    keepAuthorInTeam(task.minute_author_id);
+    bindForm((data) => ({
+      ...data,
+      version: task.version,
+      start_at: toIso(data.start_at),
+      end_at: toIso(data.end_at),
+      assignee_ids: selectedEmployees(),
+    }), "tasks/" + task.id, "PATCH");
+  }
+
+  function keepAuthorInTeam(authorId) {
+    const team = $("#f-assignee_ids"), author = $("#f-minute_author_id");
+    const sync = () => {
+      const keep = author.value || String(authorId || "");
+      author.innerHTML = '<option value="">Chọn người lập biên bản</option>' +
+        [...team.selectedOptions].map((o) => `<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join("");
+      author.value = keep;
+    };
+    team.addEventListener("input", sync);
+    sync();
+  }
 
   createForm = async function () {
     if (!isMysql || current !== "stocktakes") return oldCreateForm();
@@ -71,13 +120,7 @@
       (parts.map(finishedPartHTML).join("") ||
         "<p>Chưa có báo cáo thành phẩm đã gửi còn phần chờ kiểm tra trong lô này.</p>") +
       "</div>";
-    for (const box of partBoxes()) {
-      const part = parts.find((p) => p.id === box.value);
-      box.disabled = part?.available === false;
-      if (box.disabled)
-        box.closest("label").querySelector("small").insertAdjacentText("beforeend", " · Đã giao kiểm tra / đã có kết quả");
-      box.onchange = () => suggestDates(sources);
-    }
+    for (const box of partBoxes()) box.onchange = () => suggestDates(sources);
   }
 
   function finishedPartHTML(part) {

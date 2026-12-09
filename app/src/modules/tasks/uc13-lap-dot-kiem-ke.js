@@ -33,7 +33,9 @@ async function groupFinishedLots(db, waitingLots) {
     const group = groupOf(lot.lot_header_id, report.lot_header_code);
     addLotToPart(group, report, lot, Boolean(waiting));
   }
-  return [...groups.values()];
+  return [...groups.values()]
+    .map((group) => ({ ...group, parts: group.parts.filter((part) => part.available) }))
+    .filter((group) => group.parts.length);
 }
 
 async function submittedFinishedReports(db) {
@@ -101,8 +103,12 @@ function groupDirectPurchases(materials) {
 
 async function groupPurchasePlans(db, materials) {
   const [plans] = await db.execute(
-    "SELECT id,code,planned_date FROM business_plans" +
-      " WHERE type='PURCHASE' AND status IN ('APPROVED','IN_PROGRESS') ORDER BY id DESC LIMIT 100",
+    "SELECT bp.id,bp.code,bp.planned_date," +
+      " (EXISTS(SELECT 1 FROM stocktakes s WHERE s.MaKeHoachMuaQC=bp.id AND s.status<>'CANCELLED')" +
+      " OR EXISTS(SELECT 1 FROM quality_campaign_lots q JOIN stocktakes s ON s.id=q.campaign_id" +
+      " JOIN lots l ON l.id=q.lot_id JOIN purchase_order_lines pl ON pl.id=l.purchase_order_line_id" +
+      " JOIN purchase_orders po ON po.id=pl.purchase_order_id WHERE po.business_plan_id=bp.id AND s.status<>'CANCELLED')) AS scheduled" +
+      " FROM business_plans bp WHERE bp.type='PURCHASE' AND bp.status IN ('APPROVED','IN_PROGRESS') ORDER BY bp.id DESC LIMIT 100",
   );
   return plans.map((plan) => ({
     id: "PLAN:" + plan.id,
@@ -112,7 +118,10 @@ async function groupPurchasePlans(db, materials) {
     lot_ids: [],
     lines: [],
     eligible_lots: materials.filter((l) => String(l.purchase_plan_id) === String(plan.id)).map(lotChoice),
-  }));
+    scheduled: Boolean(Number(plan.scheduled)),
+  }))
+    .filter((plan) => plan.eligible_lots.length || !plan.scheduled)
+    .map(({ scheduled, ...plan }) => plan);
 }
 
 const lotChoice = (lot) => ({ id: lot.id, name: lot.name, expected_date: lot.expected_date });

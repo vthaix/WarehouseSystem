@@ -45,7 +45,7 @@ const warehouseDispatch = (() => {
   function formHTML(request) {
     const lots = request.source_lots?.length ? tableData(request.source_lots) : "";
     return (
-      '<div class="notice">Chọn nhân viên kho và kiểm tra lô, vị trí, số lượng được giao.</div>' +
+      '<div class="notice">Chọn nhân viên kho, lô và vị trí. Số lượng lấy đúng theo yêu cầu của chủ xưởng và tự chia theo lô, vị trí; quản lý kho không sửa số lượng.</div>' +
       lots +
       formWrap(
         timeFieldsHTML(request) +
@@ -105,7 +105,7 @@ const warehouseDispatch = (() => {
       allocation_mode: "REPLACE_PENDING",
       start_at: toIso(data.start_at),
       end_at: toIso(data.end_at),
-      allocations: allRows().map(readRow),
+      allocations: allRows().map(readRow).filter((line) => toMilli(line.quantity) > 0n),
     };
   }
 
@@ -150,10 +150,11 @@ const warehouseDispatch = (() => {
     row.innerHTML = rowHTML(form);
 
     const state = { form, row, lotId, locationId, line: null, lots: [] };
-    field(row, "stock_request_line_id").onchange = () => changeLine(state);
-    field(row, "lot_id").onchange = () => changeLot(state);
-    field(row, "location_id").onchange = () => updateQuantity(state);
-    row.querySelector("button").onclick = () => { row.remove(); newRetryKey(); };
+    row.dispatchState = state;
+    field(row, "stock_request_line_id").onchange = () => { changeLine(state); refreshQuantities(); };
+    field(row, "lot_id").onchange = () => { changeLot(state); refreshQuantities(); };
+    field(row, "location_id").onchange = () => refreshQuantities();
+    row.querySelector("button").onclick = () => { row.remove(); refreshQuantities(); newRetryKey(); };
 
     $("#dispatch-lines").append(row);
     if (lineId) field(row, "stock_request_line_id").value = lineId;
@@ -173,7 +174,7 @@ const warehouseDispatch = (() => {
       `<div class="field"><label>Nhân viên kho</label><select aria-label="Nhân viên kho" data-key="assignee_id">${staffOptions}</select></div>` +
       '<div class="field"><label>Lô</label><select aria-label="Lô phân công" data-key="lot_id"></select></div>' +
       `<div class="field"><label>${locationTitle}</label><select aria-label="Vị trí phân công" data-key="location_id"></select></div>` +
-      '<div class="field"><label>Số lượng</label><input aria-label="Số lượng phân công" data-key="quantity" type="number" min="0.001" step="0.001" required value="1"></div>' +
+      '<div class="field"><label>Số lượng theo yêu cầu</label><input aria-label="Số lượng phân công" data-key="quantity" type="number" min="0" step="0.001" required readonly value="0"></div>' +
       '<div class="field"><label>Chất lượng</label><input type="hidden" data-key="quality_bucket" value="AVAILABLE"><input aria-label="Chất lượng" value="Khả dụng" readonly></div>' +
       '</div><button class="button small danger" type="button">Xóa phân bổ</button>'
     );
@@ -255,6 +256,12 @@ const warehouseDispatch = (() => {
     showMap(state);
   }
 
+  function refreshQuantities() {
+    const rows = allRows();
+    rows.forEach((row) => { field(row, "quantity").value = "0.000"; });
+    rows.forEach((row) => updateQuantity(row.dispatchState));
+  }
+
   function moveToStockedLocation(state, lot) {
     if (!lot) return;
     const stocked = stockOf(state.form, state.line, lot.id);
@@ -324,7 +331,7 @@ const warehouseDispatch = (() => {
       suggestedIds: inbound ? lot?.suggested_location_ids || [] : stockedIds,
       onSelect: (location) => {
         field(state.row, "location_id").value = String(location.id);
-        updateQuantity(state);
+        refreshQuantities();
         newRetryKey();
       },
       onZone: (name) => {

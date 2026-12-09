@@ -97,6 +97,13 @@ async function allocationLines(db, { request, detail, kept, lines, saleReportId 
     if (request.type === "OUT") await enoughStock(db, line, quantity, reserved);
     else await enoughPassedQuantity(db, line, lot, quantity, reserved);
   }
+  coversRequestedQuantity(detail, remaining);
+}
+
+function coversRequestedQuantity(detail, remaining) {
+  const short = detail.lines.filter((line) => (remaining.get(line.id) || 0n) > 0n);
+  C.fail(short.length, "VALIDATION_ERROR",
+    `Phải phân công đủ số lượng chủ xưởng yêu cầu, không được thay đổi số lượng. Còn thiếu: ${short.map((line) => line.item_name).join(", ")}.`);
 }
 
 function remainingByLine(detail, kept) {
