@@ -356,16 +356,21 @@ class StockRequestService {
       C.fail(original.production_source_mode === "MANUAL", "IMMUTABLE_RECEIPT",
         "Đợt nhập đã ghi lô; hủy đợt chưa dùng rồi tạo lại thay vì sửa số lượng.", 409);
 
-      // 2. Khóa nguồn và yêu cầu; yêu cầu phải còn chờ, chưa dùng, chưa phân công.
+      // 2. Khóa nguồn và yêu cầu; yêu cầu phải còn chờ, chưa dùng; nếu kho đã
+      //    phân công thì phải chưa tới ngày giờ thực hiện.
       const sourceInfo = await sources.load(connection, original.purpose, original[definition.field],
         original.workshop_id, original.production_source_mode);
       const row = await this.load(connection, user, id, true);
       C.version(row, body.version);
       C.state(row, ["PENDING"]);
       await this.assertNotUsedForPurchase(connection, row);
-      await this.assertNotDispatched(connection, id);
+      const dispatched = await this.assertOwnerMayChange(connection, row);
 
-      // 3. Ghi thay đổi.
+      // 3. Phân công cũ không còn khớp nội dung mới: hủy để quản lý kho phân công lại.
+      const cancelledTasks = dispatched ? await cancelWarehouseTasks(connection, id) : [];
+      if (dispatched) await removeUnpostedAllocations(connection, id);
+
+      // 4. Ghi thay đổi.
       if (body.lines !== undefined) {
         const lines = await requestLines.validate(connection, row.purpose, body.lines, sourceInfo.limits,
           row[definition.field], id, sourceInfo);
@@ -390,15 +395,18 @@ class StockRequestService {
       if (executionAt) await connection.execute("UPDATE stock_requests SET ThoiDiemThucHien=? WHERE id=?", [executionAt, id]);
       await connection.execute(
         "INSERT INTO audit_logs (actor_id,resource_type,resource_id,action,before_data,after_data,request_id) VALUES (?,'stock-requests',?,'UPDATE',?,?,?)",
-        [user.id, id, JSON.stringify({ version: row.version }), JSON.stringify(body), requestId],
+        [user.id, id, JSON.stringify({ version: row.version }),
+          JSON.stringify({ ...body, cancelled_task_ids: cancelledTasks.map((t) => t.id) }), requestId],
       );
+      if (dispatched) await notifyRedispatch(connection, user, { ...row, manager_id: managerId }, cancelledTasks);
     });
     return this.get(user, id);
   }
 
   // ---------------------------------------------------------------------------
   // UC-24.2: hủy yêu cầu
-  //   - Chủ xưởng: khi yêu cầu còn chờ và kho chưa phân công.
+  //   - Chủ xưởng: khi yêu cầu còn chờ và kho chưa phân công, hoặc đã phân công
+  //     nhưng chưa tới ngày giờ thực hiện.
   //   - Quản lý kho phụ trách: khi chưa ghi phiếu nào và chưa tới giờ thực hiện;
   //     các công việc kho đi kèm bị hủy theo.
   //   Sau khi hủy, những người liên quan được thông báo.
@@ -417,7 +425,7 @@ class StockRequestService {
         C.fail(blocker, blocker?.code, blocker?.message, 409);
       } else {
         C.state(row, ["PENDING"]);
-        await this.assertNotDispatched(connection, id);
+        await this.assertOwnerMayChange(connection, row);
       }
       await this.assertSourceNotUsed(connection, row);
 
@@ -469,13 +477,19 @@ class StockRequestService {
     C.fail(plans.length, "IN_USE", "Yêu cầu đã được dùng để lập kế hoạch mua, không thể sửa hoặc hủy.", 409);
   }
 
-  /** Chủ xưởng chỉ sửa/hủy được khi kho chưa phân công người thực hiện. */
-  async assertNotDispatched(connection, id) {
+  /**
+   * Chủ xưởng sửa/hủy được khi kho chưa phân công, hoặc đã phân công nhưng chưa
+   * tới ngày giờ thực hiện. Trả về true nếu kho đã phân công.
+   */
+  async assertOwnerMayChange(connection, row) {
     const [[tasks]] = await connection.execute(
       "SELECT COUNT(*) AS total FROM tasks WHERE stock_request_id=? AND status<>'CANCELLED'",
-      [id],
+      [row.id],
     );
-    C.fail(Number(tasks.total) > 0, "INVALID_STATE", "Yêu cầu đã được phân công; liên hệ quản lý kho.", 409);
+    const dispatched = Number(tasks.total) > 0;
+    C.fail(dispatched && permissions.executionStarted(row), "INVALID_STATE",
+      "Đã tới ngày giờ thực hiện, kho đang xử lý yêu cầu; liên hệ quản lý kho.", 409);
+    return dispatched;
   }
 
   /** Dữ liệu nguồn của yêu cầu chưa được dùng ở nghiệp vụ sau. */
@@ -552,6 +566,29 @@ async function cancelWarehouseTasks(connection, requestId) {
       [requestId],
     );
   return tasks.map((t) => ({ id: String(t.id), code: t.code, user_id: String(t.user_id) }));
+}
+
+/** Bỏ các dòng phân công chưa ghi phiếu của công việc đã hủy, để sửa được dòng hàng. */
+async function removeUnpostedAllocations(connection, requestId) {
+  await connection.execute(
+    "DELETE a FROM stock_allocations a JOIN tasks t ON t.id=a.task_id" +
+      " WHERE a.stock_request_id=? AND t.status='CANCELLED' AND a.posted_quantity=0",
+    [requestId],
+  );
+}
+
+/** UC-24.1: chủ xưởng sửa yêu cầu đã phân công thì báo quản lý kho phân công lại và báo nhân viên bị hủy việc. */
+async function notifyRedispatch(connection, user, row, cancelledTasks) {
+  const taskCodes = [...new Set(cancelledTasks.map((t) => t.code))].join(", ");
+  const key = "stock-request-" + row.id + "-edited-" + row.version + "-";
+  if (row.manager_id)
+    await notify(connection, row.manager_id, "Yêu cầu " + row.code + " cần phân công lại",
+      (user.full_name || "Chủ xưởng") + " đã sửa yêu cầu; phân công cũ" + (taskCodes ? " (" + taskCodes + ")" : "") +
+        " đã hủy. Vui lòng phân công lại.", row.id, key + row.manager_id);
+  for (const assignee of new Set(cancelledTasks.map((t) => t.user_id)))
+    await notify(connection, assignee, "Công việc kho của yêu cầu " + row.code + " đã hủy",
+      "Chủ xưởng đã sửa yêu cầu nên công việc " + taskCodes + " bị hủy; chờ quản lý kho phân công lại.",
+      row.id, key + assignee);
 }
 
 /**

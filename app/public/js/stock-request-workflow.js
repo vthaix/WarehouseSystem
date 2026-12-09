@@ -264,6 +264,9 @@
       openModal(
         "Sửa yêu cầu kho " + r.code,
         formWrap(
+          (r.dispatch_saved
+            ? '<p class="span2 hint">Kho đã phân công yêu cầu này. Lưu thay đổi sẽ hủy phân công cũ, quản lý kho cần phân công lại.</p>'
+            : "") +
           inputField("requested_at", "datetime-local", true, [], localInput(r.requested_at || r.requested_date + "T08:00:00+07:00")) +
             inputField("warehouse_id", "select", true, warehouses, r.warehouse_id) +
             inputField("manager_id", "select", true, managers, r.manager_id) +

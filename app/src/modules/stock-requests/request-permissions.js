@@ -45,14 +45,15 @@ function listScope(user) {
 function actionsFor(user, row, dispatched) {
   const actions = [];
 
-  // UC-24.1/24.2: chủ xưởng sửa/hủy khi yêu cầu còn chờ và kho chưa phân công.
+  // UC-24.1/24.2: chủ xưởng sửa/hủy khi yêu cầu còn chờ (chưa ghi phiếu nào) và
+  // kho chưa phân công, hoặc đã phân công nhưng chưa tới ngày giờ thực hiện.
   // Đợt nhập thành phẩm thủ công đã ghi lô nên chỉ được hủy, không sửa.
   const ownerMayChange =
     has(user, "WORKSHOP_OWNER") &&
     !has(user, "WAREHOUSE_MANAGER") &&
     user.workshop_ids.includes(String(row.workshop_id)) &&
     row.status === "PENDING" &&
-    !dispatched;
+    (!dispatched || !executionStarted(row));
   if (ownerMayChange) actions.push(...(row.production_source_mode === "MANUAL" ? ["delete"] : ["edit", "delete"]));
 
   // Quản lý kho phụ trách: phân công (hoặc sửa phân công) khi còn hàng chưa xử lý.
@@ -78,9 +79,13 @@ function managerCancelBlocker(user, row) {
   if (row.purpose === "MATERIAL_PURCHASE") return deny("INVALID_STATE", "Yêu cầu này không thuộc điều phối kho.");
   // Đã ghi phiếu một phần thì trạng thái là PARTIALLY_FULFILLED: không hủy toàn bộ được nữa.
   if (row.status !== "PENDING") return deny("INVALID_STATE", "Chỉ hủy được yêu cầu chưa ghi phiếu kho nào.");
-  if (row.ThoiDiemThucHien && new Date(row.ThoiDiemThucHien).getTime() <= Date.now())
-    return deny("INVALID_STATE", "Chỉ được hủy trước ngày giờ thực hiện.");
+  if (executionStarted(row)) return deny("INVALID_STATE", "Chỉ được hủy trước ngày giờ thực hiện.");
   return null;
 }
 
-module.exports = { canView, listScope, actionsFor, managerCancelBlocker };
+/** Đã tới (hoặc đã qua) ngày giờ thực hiện của yêu cầu chưa. */
+function executionStarted(row) {
+  return Boolean(row.ThoiDiemThucHien) && new Date(row.ThoiDiemThucHien).getTime() <= Date.now();
+}
+
+module.exports = { canView, listScope, actionsFor, managerCancelBlocker, executionStarted };
